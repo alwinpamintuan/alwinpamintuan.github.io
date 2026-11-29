@@ -1,29 +1,55 @@
 # John Alwin Pamintuan — Projects
 
-Personal projects and experiments, built with Astro and TypeScript. Published at [alwinpamintuan.github.io](https://alwinpamintuan.github.io/), with the companion [résumé](https://alwinpamintuan.github.io/resume/) maintained in `../work`.
+A static Astro and TypeScript hub for personal projects and experiments. The apps and résumé each have their own repositories.
 
-## Development and checks
+[Live Projects hub](https://alwinpamintuan.github.io/) · [Live résumé](https://alwinpamintuan.github.io/resume/) · [Résumé repository](https://github.com/alwinpamintuan/resume)
 
-Use Node.js 24 and npm.
+## Quick start
+
+Use Node.js 24 and npm. From this checkout, run the following and open the URL Astro prints.
 
 ```sh
 npm ci
-npx playwright install chromium
 npm run dev
 ```
 
+## Build and test
+
+Install Playwright Chromium before the first browser test run. On Linux, use `npx playwright install --with-deps chromium` if browser system dependencies are missing. [Playwright browser setup](https://playwright.dev/docs/browsers)
+
 ```sh
+npx playwright install chromium
 npm run build
 npm run test:e2e
 ```
 
-The build runs Astro type checks and writes static output to `dist/`. Browser tests use port 4323 and cover native project/contact destinations, loaded previews, keyboard access, theme persistence/migration, JavaScript-disabled use, responsive usability, and accessibility. Screenshots are captured only on failure; diagnostics stay under `.verification/`.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the Astro development server. |
+| `npm run check` | Run Astro's type checks. |
+| `npm run build` | Run the checks and write the static site to `dist/`. |
+| `npm run preview` | Serve the built Projects hub. |
+| `npm run test:e2e` | Test the current hub build in Chromium. |
+| `npm run preview:both` | Serve the hub and résumé builds together. |
+| `npm run test:integration` | Test the journey between the two builds. |
 
-Every test must identify a concrete production failure it prevents. Use real builds and browser interactions, functional integration tests, and independent expected results. Do not add unit tests, mocked responses/browser APIs, cosmetic CSS assertions, DOM-fabricated scenarios, copy snapshots, or screenshots without an assertion. External URLs are native-link contracts; third-party availability is outside CI.
+For the browser suite, rebuild after changes and free port `4323`. It checks native link destinations, preview images, keyboard navigation, theme behavior, the no-JavaScript experience, responsive reflow, and accessibility in both themes. Playwright keeps failure screenshots and traces in `.verification/`.
+
+Write each test around a concrete production failure. Use real builds and browser interactions with independent expected results. The suite excludes unit tests, mocks, fabricated DOM scenarios, cosmetic style assertions, copy snapshots, and screenshots without assertions. For third-party links, check the `href` and clickability. The destination's availability is outside CI.
+
+## Update projects
+
+1. Add or edit an entry in the catalog. Keep its ID unique and stable. Cards follow catalog order and pack automatically between the introduction and résumé. [Project catalog](src/data/projects.ts)
+2. Store the preview image with its original colors, intrinsic width and height, and descriptive alt text. Set `position` only when the desktop crop needs adjusting. Compact screens show the whole image. The first preview loads eagerly and the rest load lazily. [Preview images](public/previews/)
+3. Build and test the change. If the expected project links changed, update the browser suite's expected destinations. [Browser tests](tests/browser/projects.spec.ts)
+
+The catalog also holds the introduction, résumé destination, social links, and email address. Edit career details and document exports in the [résumé repository](https://github.com/alwinpamintuan/resume).
 
 ## Review both sites locally
 
-Build the companion résumé and this site, then start the combined production preview:
+The examples assume the résumé checkout is at `../work`. Install its npm dependencies and Playwright Chromium from that checkout before building it.
+
+From the Projects hub, build both sites and start the combined preview.
 
 ```sh
 npm --prefix ../work run build
@@ -31,35 +57,32 @@ npm run build
 npm run preview:both
 ```
 
-Open [Projects](http://127.0.0.1:4323/) or [Résumé](http://127.0.0.1:4323/resume/). `COMPANION_DIST` overrides the default `../work/dist` directory. Rebuild after changes and refresh. Stop the preview before running browser tests.
+Open [Projects](http://127.0.0.1:4323/) or [Résumé](http://127.0.0.1:4323/resume/). The preview looks for `../work/dist` by default. Set `COMPANION_DIST` if the résumé build lives elsewhere. Rebuild and refresh after changes. For live editing, run separate Astro development servers on different ports.
 
-For live editing, use separate Astro dev servers on ports 4321 and 4322. Run the required combined-build journey separately (PowerShell):
+Stop the preview to free port `4323` before running the integration suite. The suite requires both builds and an explicit `COMPANION_DIST`. Run the following from PowerShell.
 
 ```powershell
 $env:COMPANION_DIST = (Resolve-Path ../work/dist).Path
 npm run test:integration
 ```
 
-This command requires complete builds of both sites and fails if the companion path is missing. It verifies navigation, downloads, and theme persistence across both builds. The preview maps the production home URL locally; each site's own suite independently checks its original production link URLs.
+In Bash or Zsh, run `COMPANION_DIST="$(cd ../work/dist && pwd)" npm run test:integration`. Substitute the actual build path if needed. The suite follows links between both sites, checks the PDF and Word downloads, and verifies that the chosen theme carries across pages. The combined server maps the production home link to the local hub. Each site's own checks cover its production link destinations. [Integration test](tests/integration/journey.spec.ts)
 
-## Updating projects
+## Shared personal site
 
-Edit `src/data/projects.ts`. Keep IDs unique and stable. Projects appear in catalog order and pack automatically between the intro and résumé.
+Keep these files in sync with the résumé checkout.
 
-Screenshots live in `public/previews/`. Preserve original colors, intrinsic dimensions, and accurate alternative text. An optional `position` controls the desktop crop. Compact screens show the entire image. The first image loads eagerly and others load lazily.
+- [Design tokens](src/styles/site-tokens.css), [site chrome](src/styles/site-chrome.css), and [page transitions](src/styles/site-transitions.css)
+- [Site navigation](src/scripts/site-navigation.ts) and [contact footer](src/components/SiteFooter.astro)
 
-The same data file contains the introduction, résumé destination, social profiles, and email. Career details and document exports belong in the companion repository. The apps themselves are maintained separately.
+Use self-hosted Inter for prose and IBM Plex Mono for navigation and metadata. Keep the solid paper and charcoal surfaces, cobalt links and focus rings, native links, visible focus, 44px minimum control targets, fine-pointer hover feedback, and immediate reduced-motion behavior. The introduction uses three explicit heading lines. Keep styles specific to the hub in its own stylesheet. [Font licenses](public/fonts/)
 
-## Shared interface
+The sticky header links the owner's name home. The résumé adds navigation within its own page. Links between the sites live in the page content. The footer contains GitHub, LinkedIn, Email, and Back to top.
 
-- Use self-hosted Inter for prose and IBM Plex Mono for navigation and metadata, solid paper/charcoal surfaces, and cobalt links and focus rings. Font licenses are in `public/fonts/`.
-- Mirror `src/styles/site-tokens.css`, `site-chrome.css`, `site-transitions.css`, `src/scripts/site-navigation.ts`, and `src/components/SiteFooter.astro` with the résumé repository. Keep page-specific layout styles separate.
-- The sticky header links the owner's name home. The résumé adds current-page section navigation; cross-site discovery stays in page content. The shared contact footer contains GitHub, LinkedIn, Email, and Back to top.
-- Preserve the `personal-site:theme` preference and migration from `project-index:theme`. Without a saved choice, follow system changes. Blocked storage still permits a choice for the current page; without JavaScript, CSS follows the system theme.
-- Keep native links, visible focus, 44px minimum control targets, fine-pointer hover feedback, and immediate reduced-motion behavior. The introduction uses three explicit heading lines.
+Both sites store the theme choice under `personal-site:theme` and migrate the older `project-index:theme` key. Follow system changes until someone makes a choice. If storage is blocked, keep that choice for the current page. With JavaScript disabled, CSS follows the system theme.
 
 ## Deployment
 
-The `main` branch publishes to GitHub Pages through `.github/workflows/deploy.yml`. Pull requests build the candidate hub and the résumé repository's `main`, record both commit IDs, run the hub suite and combined journey, and gate deployment on those checks. Pushes to `main` and manual runs on `main` deploy only the hub's `dist/` artifact. GitHub Pages must use GitHub Actions as its source.
+Set **Settings → Pages → Source** to **GitHub Actions**. The [deployment workflow](.github/workflows/deploy.yml) runs on pull requests to `main`, pushes to `main`, and manual dispatches. It builds the triggering hub revision and the résumé repository's `main`, logs both commit IDs, and runs the hub suite and cross-site journey.
 
-The site uses the origin root. The résumé remains a separate deployment under `/resume/`, and project destinations retain their existing paths.
+A successful push to `main` or manual run on `main` publishes the hub's `dist/` at the origin root. The résumé publishes separately under `/resume/`, and project destinations keep their own paths.
