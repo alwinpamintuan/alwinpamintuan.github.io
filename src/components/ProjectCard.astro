@@ -1,9 +1,13 @@
 ---
-import type { Project } from '../lib/projects';
+import { readFile } from 'node:fs/promises';
+import { imageMetadata } from 'astro/assets/utils';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import type { Project } from '../lib/projects';
+
 interface Props { project: Project; eager: boolean }
 const { project, eager } = Astro.props;
 const { preview } = project;
+const { width, height } = await imageMetadata(await readFile('public' + preview.image), preview.image);
 const components = import.meta.glob<AstroComponentFactory>('../previews/*/Preview.astro', {
   eager: true, import: 'default',
 });
@@ -11,7 +15,7 @@ const Preview = components['../previews/' + preview.component + '/Preview.astro'
 ---
 <a class="frame" href={project.url} aria-label={'Open ' + project.title} aria-describedby={'desc-' + project.id}>
   <div class="well" style={{backgroundColor: preview.accent}}>
-    {Preview ? <Preview /> : <img src={preview.image} alt={preview.alt} loading={eager ? 'eager' : 'lazy'} />}
+    {Preview ? <Preview /> : <img src={preview.image} alt={preview.alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} />}
   </div>
   <div class="caption">
     <div><h2>{project.title}</h2><p id={'desc-' + project.id}>{project.description}</p></div>
@@ -31,7 +35,7 @@ const Preview = components['../previews/' + preview.component + '/Preview.astro'
     <a href={project.url}>Open app ↗</a>
     <button popovertarget={'preview-' + project.id} popovertargetaction="hide" aria-label="Close preview">×</button>
   </div>
-  <img src={preview.image} alt={preview.alt} loading="lazy" />
+  <img src={preview.image} alt={preview.alt} width={width} height={height} loading="lazy" />
 </div>
 <style>
   button { display:inline-flex; align-items:center; justify-content:center; border:none; cursor:pointer; }
@@ -50,16 +54,22 @@ const Preview = components['../previews/' + preview.component + '/Preview.astro'
   .bar strong { margin-right:auto; font-weight:500; }
   .bar a { font-size:14px; color:var(--accent); padding-block:12px; }
   .bar button { width:44px; height:44px; color:inherit; background:transparent; font-size:24px; }
-  .snapshot img { display:block; width:100%; max-height:calc(94svh - 70px); object-fit:contain; border-radius:10px; }
+  .snapshot img { display:block; width:100%; height:auto; max-height:calc(94svh - 70px); object-fit:contain; border-radius:10px; }
   @supports not selector(:popover-open) { .peek,.snapshot { display:none; } }
   @container (width < 460px) {
     .peek { width:34px; font-size:0; gap:0; padding:0; }
   }
   @media (prefers-reduced-motion:no-preference) {
-    button { transition:transform 160ms var(--ease),background-color 140ms; }
-    button:active { transform:scale(.95); transition-duration:100ms; }
-    .snapshot:popover-open { transition:transform 200ms var(--ease),opacity 160ms; }
-    @starting-style { .snapshot:popover-open { transform:translateY(6px) scale(.98); opacity:0; } }
+    button { transition:transform var(--motion-release) var(--ease),background-color var(--motion-color); }
+    button:active:not(:focus-visible) { transform:scale(.97); transition-duration:var(--motion-press); }
+    :global(html[data-input="pointer"]) .snapshot:popover-open {
+      transition:transform var(--motion-panel) var(--ease),opacity var(--motion-panel) var(--ease);
+    }
+    :global(html[data-input="pointer"]) .snapshot:popover-open::backdrop { transition:opacity var(--motion-panel) var(--ease); }
+    @starting-style {
+      :global(html[data-input="pointer"]) .snapshot:popover-open { transform:translateY(6px) scale(.97); opacity:0; }
+      :global(html[data-input="pointer"]) .snapshot:popover-open::backdrop { opacity:0; }
+    }
   }
   @media (hover:hover) and (pointer:fine) {
     .peek:hover { background:white; }

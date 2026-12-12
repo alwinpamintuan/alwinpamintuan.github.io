@@ -13,17 +13,39 @@ if (backToTop) {
   updateBackToTop();
 }
 
+function renderTime(clock: HTMLTimeElement, previous: string, current: string) {
+  let delay = 0;
+  const digits = [...current].map((char, i) => {
+    if (char === previous[i]) return char;
+
+    const digit = document.createElement('span');
+    digit.className = 'rolling-digit';
+    digit.dataset.before = previous[i];
+    digit.style.setProperty('--digit-delay', delay + 'ms');
+    delay += 35;
+
+    const value = document.createElement('span');
+    value.textContent = char;
+    digit.append(value);
+    return digit;
+  });
+  clock.setAttribute('aria-label', current);
+  clock.replaceChildren(...digits);
+}
+
 const clock = document.querySelector<HTMLTimeElement>('[data-local-time]');
 if (clock) {
+  const minute = 60_000;
   const manila = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit',
   });
   const tick = () => {
     const now = new Date();
     clock.dateTime = now.toISOString();
-    clock.textContent = manila.format(now);
+    const previous = clock.textContent || manila.format(now.getTime() - minute);
+    renderTime(clock, previous, manila.format(now));
     clock.hidden = false;
-    window.setTimeout(tick, 60000 - now.getTime() % 60000);
+    window.setTimeout(tick, minute - now.getTime() % minute);
   };
   tick();
 }

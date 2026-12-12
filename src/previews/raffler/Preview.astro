@@ -25,12 +25,12 @@ const tickets = ['038','041','042'];
   b { font:600 2.65em/1 var(--sans); letter-spacing:-.055em; }
   .barcode { height:.74em; width:8em; background:repeating-linear-gradient(90deg,currentColor 0 .08em,transparent .08em .17em,currentColor .17em .37em,transparent .37em .51em,currentColor .51em .55em,transparent .55em .72em); }
   @media (prefers-reduced-motion:no-preference) {
-    .ticket { transition:transform 260ms var(--spring); }
-    .draw:active .ticket:last-child { transform:rotate(-2deg); }
+    .ticket { transition:transform var(--motion-release) var(--ease); }
     @media (hover:hover) and (pointer:fine) {
       :global(a:hover) .ticket:first-child { transform:translateX(-22%) rotate(-21deg); }
       :global(a:hover) .ticket:nth-child(2) { transform:translateX(22%) rotate(16deg); }
       :global(a:hover) .ticket:last-child { transform:translateY(-6%) rotate(-3deg); }
     }
+    .draw:active .ticket:last-child { transform:rotate(-2deg); transition-duration:var(--motion-press); }
   }
 </style>
