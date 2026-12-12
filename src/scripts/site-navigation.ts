@@ -7,6 +7,23 @@ const links = navigation ? [...navigation.querySelectorAll<HTMLAnchorElement>('a
 const destinations = links.map((link) => document.getElementById(link.hash.slice(1)));
 const compact = matchMedia('(max-width: 1000px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const root = document.documentElement;
+
+document.addEventListener('keydown', () => { root.dataset.input = 'keyboard'; }, true);
+document.addEventListener('pointerdown', () => { root.dataset.input = 'pointer'; }, true);
+document.addEventListener('click', event => {
+  root.dataset.input = event.detail > 0 ? 'pointer' : 'keyboard';
+}, true);
+window.addEventListener('pageswap', event => {
+  const transition = event.viewTransition;
+  if (!transition || root.dataset.input === 'pointer') return;
+  // skipTransition() rejects ready when the browser has not captured the page yet.
+  void transition.ready.catch(error => {
+    if (error.name !== 'AbortError') throw error;
+  });
+  transition.skipTransition();
+});
+
 let menuAnimation: Animation | undefined;
 let requestedOpen = menu?.open ?? false;
 
@@ -35,7 +52,7 @@ const setMenu = (open: boolean, animate = false): void => {
   menu.dataset.motionState = open ? 'opening' : 'closing';
   const trigger = menu.querySelector('summary')?.getBoundingClientRect();
   if (trigger) navigation.style.transformOrigin = (trigger.left + trigger.width / 2 - navigation.getBoundingClientRect().left) + 'px 0px';
-  const tokens = getComputedStyle(document.documentElement);
+  const tokens = getComputedStyle(root);
   menuAnimation = navigation.animate([from, open
     ? { transform: 'translateY(0px) scale(1)', opacity: '1' }
     : { transform: 'translateY(-6px) scale(.97)', opacity: '0' }], {
@@ -50,12 +67,10 @@ let scheduled = false;
 const update = (): void => {
   scheduled = false;
   if (!header) return;
-  header.dataset.scrolled = String(scrollY > 8);
+  const scrolled = String(scrollY > 8);
+  if (header.dataset.scrolled !== scrolled) header.dataset.scrolled = scrolled;
   const maximumY = Math.max(0, document.documentElement.scrollHeight - innerHeight);
   const remainingScroll = Math.max(0, maximumY - scrollY);
-  // Near the end, follow the center of the visible section content, excluding
-  // the project banner and footer. Short sections should not displace a larger
-  // section that still occupies most of the reading area.
   const headerBottom = header.getBoundingClientRect().bottom;
   const contentBottom = destinations.at(-1)?.getBoundingClientRect().bottom ?? innerHeight;
   const visibleCenter = Math.min(innerHeight / 2, (headerBottom + contentBottom) / 2);
@@ -64,9 +79,7 @@ const update = (): void => {
   destinations.forEach((section, index) => {
     if (section && section.getBoundingClientRect().top <= readingLine + 1) current = index;
   });
-  // A native anchor can stop short when the target is near the document end.
-  // Honor that destination while at its clamped position, then resume tracking
-  // as soon as the reader scrolls away, including at the document bottom.
+  // The last anchors may be clamped to the maximum scroll position.
   const anchorIndex = links.findIndex((link) => link.hash === location.hash);
   const anchor = destinations[anchorIndex];
   if (anchor) {
@@ -76,6 +89,7 @@ const update = (): void => {
     if (Math.abs(scrollY - nativeY) <= 2) current = anchorIndex;
   }
   links.forEach((link, index) => {
+    if (link.hasAttribute('aria-current') === (index === current)) return;
     if (index === current) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   });
@@ -126,6 +140,6 @@ if (header) {
     }
   });
   document.addEventListener('click', (event) => {
-    if (compact.matches && menu?.open && event.target instanceof Node && !menu.contains(event.target)) setMenu(false, true);
+    if (compact.matches && menu?.open && event.target instanceof Node && !menu.contains(event.target)) setMenu(false, event.detail > 0);
   });
 }

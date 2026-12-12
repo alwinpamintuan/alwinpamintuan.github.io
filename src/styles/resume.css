@@ -7,13 +7,16 @@
 .formats { position:relative; }
 .formats summary { list-style:none; display:grid; place-items:center; cursor:pointer; width:44px; height:100%; min-height:46px; background:var(--ink); color:var(--paper); border-left:1px solid var(--muted); border-radius:0 9px 9px 0; }
 .formats summary::-webkit-details-marker { display:none; }
-.formats summary:hover,.formats[open] summary { background:var(--accent); }
+.formats[open] summary { background:var(--accent); }
 .formats div { position:absolute; top:calc(100% + 6px); right:0; z-index:2; background:var(--paper); padding:5px; border:1px solid var(--line); border-radius:10px; width:190px; box-shadow:0 8px 24px #0002; }
 .formats a { display:flex; justify-content:space-between; align-items:center; min-height:44px; padding:0 12px; font-size:14px; text-decoration:none; border-radius:6px; }
 .formats small { font-family:var(--mono); color:var(--muted); }
-.formats a:hover { background:var(--surface-muted); }
+@media (hover:hover) and (pointer:fine) {
+  .formats summary:hover { background:var(--accent); }
+  .formats a:hover { background:var(--surface-muted); }
+}
 .text-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--accent); font-size: 14px; }
-.button, .hero-actions .primary-action { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 46px; padding: 10px 16px; border: 0; border-radius: 5px; background: var(--ink); color: var(--paper); text-decoration: none; font-size: 14px; font-weight: 500; transition: transform var(--motion-press) var(--ease), background-color var(--motion-press) ease; touch-action: manipulation; }
+.button, .hero-actions .primary-action { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 46px; padding: 10px 16px; border: 0; border-radius: 5px; background: var(--ink); color: var(--paper); text-decoration: none; font-size: 14px; font-weight: 500; touch-action: manipulation; }
 .meta, .eyebrow, .tags { font: 13px/1.7 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .resume-section { padding-block: 24px 28px; }
 .portfolio-section + .portfolio-section { border-top: 1px solid var(--line); }
@@ -56,6 +59,8 @@
 .skill-trigger { font: inherit; color: inherit; padding: 2px 0; border: 0; background: transparent; cursor: pointer; text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
 .skill-trigger[aria-expanded="true"] { color: var(--accent); text-decoration-style: solid; }
 .skill-hint { font-size: 13px; color: var(--muted); margin-top: 16px; }
+.evidence-panels { display:flow-root; }
+.evidence-panels[data-resizing] { overflow:clip; }
 .skill-evidence { margin-top:16px; padding:12px 20px 20px; border:1px solid var(--line); border-radius:14px; background:var(--surface-muted); }
 .skill-evidence summary { cursor: pointer; min-height: 44px; color: var(--accent); }
 .evidence-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
@@ -122,7 +127,7 @@
   .pipeline svg.pipeline-tall { display: block; max-width: 300px; margin: 18px auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .button:active, .primary-action:active { transform: none; }
+  .document-controls button:active { background: var(--surface-muted); }
 }
 
 /* Keep hash destinations and focused evidence below the single navigation bar. */
@@ -157,7 +162,6 @@
 .document-credential-detail { break-inside: avoid; }
 .document-bullet { padding-left: 9pt; text-indent: -9pt; }
 @media screen and (max-width: 700px) { .document-controls { flex-wrap: wrap; } .resume-document { padding: 28px 20px; } .resume-document h1 { font-size: 20pt; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 @page { size: A4; margin: 16mm; }
 @media print {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -173,32 +177,30 @@
 }
 
 @media (prefers-reduced-motion:no-preference) {
-  .hero-actions { transition:transform 180ms var(--ease),box-shadow 180ms var(--ease); }
-  .formats summary svg,.primary-action span,.text-link span[aria-hidden],.evidence-link span {
-    display:inline-block; transition:transform 180ms var(--ease);
+  .hero-actions { transition:transform var(--motion-release) var(--ease); }
+  .formats summary svg,.text-link span[aria-hidden],.evidence-link span {
+    display:inline-block; transition:transform var(--motion-menu) var(--ease);
   }
   .formats[open] summary svg { transform:rotate(180deg); }
-  .formats[open] div,.skill-evidence[open] {
-    transition:transform 180ms var(--ease),opacity 150ms;
+  html[data-input="pointer"] .formats[open] div {
+    transition:transform var(--motion-menu) var(--ease),opacity var(--motion-menu) var(--ease);
     transform-origin:top right;
   }
-  .skill-evidence[open] { transform-origin:top left; }
   @starting-style {
-    .formats[open] div,.skill-evidence[open] { transform:translateY(-4px) scale(.985); opacity:0; }
+    html[data-input="pointer"] .formats[open] div { transform:translateY(-4px) scale(.97); opacity:0; }
   }
   :is(.formats a,.text-link,.skill-trigger,.evidence-close,.evidence-link) {
-    transition:transform 160ms var(--ease),color 140ms,background-color 140ms;
+    transition:transform var(--motion-release) var(--ease),color var(--motion-color),background-color var(--motion-color);
   }
   .evidence-link { display:inline-block; }
   @media (hover:hover) and (pointer:fine) {
-    .hero-actions:has(.primary-action:hover,summary:hover) { transform:translateY(-2px); box-shadow:0 6px 12px #0002; }
-    .primary-action:hover span { transform:translateY(2px); }
+    .hero-actions:has(.primary-action:hover,summary:hover) { transform:translateY(-2px); }
     .text-link:hover span[aria-hidden],.evidence-link:hover span { transform:translate(2px,-2px); }
     .skill-trigger:hover,.evidence-close:hover { transform:translateY(-1px); }
     .formats a:hover { transform:translateX(2px); }
   }
-  .hero-actions:has(.primary-action:active,summary:active),
+  .hero-actions:has(:is(.primary-action,summary):active:not(:focus-visible)),
   :is(.formats a,.text-link,.skill-trigger,.evidence-close,.evidence-link):active:not(:focus-visible) {
-    transform:translateY(1px) scale(.975); transition-duration:100ms;
+    transform:translateY(1px) scale(.975); transition-duration:var(--motion-press);
   }
 }

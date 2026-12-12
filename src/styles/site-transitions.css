@@ -1,10 +1,9 @@
-/* Keep the reading surface still during route changes. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   .site-header { view-transition-name: site-header; }
-  ::view-transition-group(*) { animation-duration: 180ms; animation-timing-function: var(--ease); }
-  ::view-transition-old(root) { animation: site-page-out 120ms ease both; }
-  ::view-transition-new(root) { animation: site-page-in 180ms ease both; }
+  ::view-transition-group(*) { animation-duration: var(--motion-menu); animation-timing-function: var(--ease); }
+  ::view-transition-old(root) { animation: site-page-out 120ms var(--ease) both; }
+  ::view-transition-new(root) { animation: site-page-in var(--motion-menu) var(--ease) both; }
 }
 @keyframes site-page-out { to { opacity: 0; } }
 @keyframes site-page-in { from { opacity: 0; } to { opacity: 1; } }

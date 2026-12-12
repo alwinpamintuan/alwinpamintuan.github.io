@@ -1,10 +1,18 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; scroll-padding-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-input="pointer"] { scroll-behavior: smooth; }
+}
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.65 var(--sans); }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
-a:hover { color: var(--accent); }
-a, button { transition: color var(--motion-press) ease, background-color var(--motion-press) ease; }
+@media (hover: hover) and (pointer: fine) {
+  a:hover { color: var(--accent); }
+}
+a, button { transition: color var(--motion-color) ease, background-color var(--motion-color) ease; }
+html[data-input="keyboard"] :is(a, button, summary, .hero-actions),
+html[data-input="keyboard"] .header-nav a::after,
+html[data-input="keyboard"] .theme-track::before,
+html[data-input="keyboard"] .formats :is(div, svg) { transition: none !important; }
 button { font: inherit; }
 img, svg { max-width: 100%; }
 figure, p, h1, h2, h3, h4, ul, dl, dd { margin: 0; }

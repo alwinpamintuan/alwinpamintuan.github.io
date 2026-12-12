@@ -10,7 +10,10 @@
   --sans: 'Inter', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --ease: cubic-bezier(.22, 1, .36, 1);
-  --motion-press: 140ms;
+  --motion-color: 140ms;
+  --motion-press: 160ms;
+  --motion-release: 100ms;
+  --motion-panel: 200ms;
   --motion-settle: 260ms;
   --motion-menu: 180ms;
   --spring: linear(0, .165 8%, .484 20%, .775 35%, .95 52%, 1.015 70%, 1.012 85%, 1);
