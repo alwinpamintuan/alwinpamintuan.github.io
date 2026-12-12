@@ -1,0 +1,68 @@
+---
+import type { Project } from '../lib/projects';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+interface Props { project: Project; eager: boolean }
+const { project, eager } = Astro.props;
+const { preview } = project;
+const components = import.meta.glob<AstroComponentFactory>('../previews/*/Preview.astro', {
+  eager: true, import: 'default',
+});
+const Preview = components['../previews/' + preview.component + '/Preview.astro'];
+---
+<a class="frame" href={project.url} aria-label={'Open ' + project.title} aria-describedby={'desc-' + project.id}>
+  <div class="well" style={{backgroundColor: preview.accent}}>
+    {Preview ? <Preview /> : <img src={preview.image} alt={preview.alt} loading={eager ? 'eager' : 'lazy'} />}
+  </div>
+  <div class="caption">
+    <div><h2>{project.title}</h2><p id={'desc-' + project.id}>{project.description}</p></div>
+    <span class="open">Open app <span aria-hidden="true">↗</span></span>
+  </div>
+</a>
+
+<button class="peek" popovertarget={'preview-' + project.id} aria-label={'Preview ' + project.title}>
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+  </svg>
+  Preview
+</button>
+<div class="snapshot" popover="auto" id={'preview-' + project.id} role="dialog" aria-label={project.title + ' screenshot'}>
+  <div class="bar">
+    <strong>{project.title}</strong>
+    <a href={project.url}>Open app ↗</a>
+    <button popovertarget={'preview-' + project.id} popovertargetaction="hide" aria-label="Close preview">×</button>
+  </div>
+  <img src={preview.image} alt={preview.alt} loading="lazy" />
+</div>
+<style>
+  button { display:inline-flex; align-items:center; justify-content:center; border:none; cursor:pointer; }
+  .peek {
+    position:absolute; top:17px; right:17px; gap:5px; padding:0 10px; height:34px;
+    border-radius:9px; background:#ffffffde; color:#242629; font:500 12px var(--sans);
+    box-shadow:0 1px 3px #0002;
+  }
+  .snapshot {
+    width:min(94vw,1000px); max-height:94svh; padding:0 10px 10px;
+    background:var(--paper); color:var(--ink); border:1px solid var(--line);
+    border-radius:18px; box-shadow:0 24px 80px #0004;
+  }
+  .snapshot::backdrop { background:#10141b99; }
+  .bar { display:flex; align-items:center; gap:18px; padding-left:8px; }
+  .bar strong { margin-right:auto; font-weight:500; }
+  .bar a { font-size:14px; color:var(--accent); padding-block:12px; }
+  .bar button { width:44px; height:44px; color:inherit; background:transparent; font-size:24px; }
+  .snapshot img { display:block; width:100%; max-height:calc(94svh - 70px); object-fit:contain; border-radius:10px; }
+  @supports not selector(:popover-open) { .peek,.snapshot { display:none; } }
+  @container (width < 460px) {
+    .peek { width:34px; font-size:0; gap:0; padding:0; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    button { transition:transform 160ms var(--ease),background-color 140ms; }
+    button:active { transform:scale(.95); transition-duration:100ms; }
+    .snapshot:popover-open { transition:transform 200ms var(--ease),opacity 160ms; }
+    @starting-style { .snapshot:popover-open { transform:translateY(6px) scale(.98); opacity:0; } }
+  }
+  @media (hover:hover) and (pointer:fine) {
+    .peek:hover { background:white; }
+    .bar button:hover { color:var(--accent); }
+  }
+</style>

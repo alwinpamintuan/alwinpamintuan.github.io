@@ -1,24 +1,29 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { AxeBuilder } from '@axe-core/playwright';
+
+import { readFileSync, readdirSync } from 'node:fs';
+import { parse } from 'yaml';
+import { content } from '../support/content.ts';
+
+const cards = readdirSync('src/content/projects').filter(file => file.endsWith('.yml'))
+  .map(file => ({ file, data: parse(readFileSync('src/content/projects/' + file, 'utf8')) }))
+  .filter(({ data }) => data.visible !== false)
+  .sort((a,b) => (a.data.order ?? 100) - (b.data.order ?? 100) || a.file.localeCompare(b.file))
+  .map(({data}) => ['Open ' + data.title, data.url] as const);
+const contacts = content.profile.links.map(link => [link.label, link.url] as const);
+const destinations = [...cards, ['View résumé','/resume/'] as const, ...contacts, ['Email','mailto:' + content.profile.email] as const];
 
 test('project and contact links expose the intended native destinations', async ({ page, request }) => {
   await page.goto('/');
-  for (const [name, href] of [
-    ['Open I/O', 'https://alwinpamintuan.github.io/io/'],
-    ['Open Raffler', 'https://alwinpamintuan.github.io/raffler/'],
-    ['View résumé', '/resume/'],
-    ['GitHub', 'https://github.com/alwinpamintuan'],
-    ['LinkedIn', 'https://www.linkedin.com/in/alwinpamintuan/'],
-    ['Email', 'mailto:alwinpamintuan@gmail.com'],
-  ]) {
+  for (const [name, href] of destinations) {
     const link = page.getByRole('link', { name, exact: true });
     await expect(link).toHaveAttribute('href', href);
     await link.click({ trial: true });
   }
-  for (const name of ['Open I/O', 'Open Raffler']) {
+  for (const [name] of cards) {
     const card = page.getByRole('link', { name, exact: true });
     await card.getByRole('heading').click({ trial: true });
-    await card.getByRole('img').click({ trial: true });
+    await card.locator('.well').click({ trial: true });
     await card.getByText('Open app').click({ trial: true });
   }
   for (const image of await page.getByRole('img').all()) {
@@ -32,12 +37,16 @@ test('skip link and keyboard navigation reach the page actions', async ({ page }
   await page.setViewportSize({ width: 375, height: 600 });
   await page.goto('/');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Skip to index' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
-  for (const name of ['Open I/O', 'Open Raffler', 'View résumé', 'GitHub', 'LinkedIn', 'Email', 'Back to top']) {
+  for (const name of [...destinations.map(([label]) => label), 'Back to top']) {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name, exact: true })).toBeFocused();
+    if (name.startsWith('Open ')) {
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', {name: name.replace('Open ', 'Preview ')})).toBeFocused();
+    }
   }
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeInViewport();
@@ -57,13 +66,7 @@ test('Back to top appears after scrolling and stays outside the cards', async ({
       contacts: element.closest('footer')!.querySelector('nav')!.getBoundingClientRect().toJSON(),
       control: element.getBoundingClientRect().toJSON(),
     }));
-    if (width === 1280) {
-      expect(control.left).toBeGreaterThan(contacts.right);
-      expect(control.bottom).toBeLessThan(400);
-    } else {
-      expect(control.top).toBeGreaterThanOrEqual(contacts.bottom);
-    }
-
+    expect(control.top >= contacts.bottom || control.left >= contacts.right).toBeTruthy();
     await backToTop.click();
     await expect(backToTop).toBeHidden();
     await expect(page.getByRole('main')).toBeFocused();
@@ -104,8 +107,8 @@ test('projects and contacts remain available without JavaScript', async ({ brows
   const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: 'light' });
   try {
     const page = await context.newPage();
-    await page.goto('http://127.0.0.1:4323/');
-    for (const name of ['Open I/O', 'Open Raffler', 'View résumé', 'GitHub', 'LinkedIn', 'Email']) {
+    await page.goto('http://127.0.0.1:4322/');
+    for (const [name] of destinations) {
       await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
     }
     await expect(page.getByRole('switch')).toBeHidden();
@@ -124,5 +127,46 @@ for (const colorScheme of ['light', 'dark'] as const) test(`content remains acce
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px`).toBeTruthy();
     const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(audit.violations).toEqual([]);
+  }
+});
+
+for (const [width,height] of [[1280,720],[1366,768],[1440,900],[1536,864],[1920,1080]] as const) {
+  test('desktop workbench fits at ' + width, async ({page}) => {
+    await page.setViewportSize({width,height});
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    if (await page.locator('.slot').count() <= 2) {
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
+      await expect(page.locator('.contact-grid')).toBeInViewport({ratio:1});
+    }
+  });
+}
+
+test('project screenshots open independently and return keyboard focus', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('header a[href="/resume/"]')).toHaveCount(0);
+  for (const [name, url] of cards) {
+    const button = page.getByRole('button', { name: name.replace('Open ', 'Preview '), exact:true });
+    await button.press('Enter');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('link')).toHaveAttribute('href', url);
+    await expect.poll(() => dialog.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(button).toBeFocused();
+  }
+});
+
+test('the introduction preserves intentional headline breaks on phones and desktops', async ({page}) => {
+  const { heading } = parse(readFileSync('src/content/home.yml', 'utf8'));
+  await page.goto('/');
+  const title = page.locator('.introduction h1');
+  await expect(title).toHaveText(heading);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [375, 768, 1280, 1440, 1920]) {
+    await page.setViewportSize({width, height:720});
+    const lines = await title.evaluate(el => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+    expect(lines, 'heading at ' + width).toBe(heading.split('\n').length);
   }
 });

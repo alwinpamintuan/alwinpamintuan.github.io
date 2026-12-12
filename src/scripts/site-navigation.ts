@@ -1,4 +1,3 @@
-// Shared verbatim with the companion résumé.
 export {};
 
 const header = document.querySelector<HTMLElement>('.site-header');

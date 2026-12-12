@@ -1,4 +1,4 @@
-/* Shared verbatim with the companion résumé; the reading surface stays still. */
+/* Keep the reading surface still during route changes. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   .site-header { view-transition-name: site-header; }
