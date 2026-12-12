@@ -57,7 +57,9 @@ npm run preview
 
 The build runs Astro and TypeScript checks, validates YAML, generates HTML and exports PDF and Word files to `dist/resume/downloads/`. Both formats are public. The document route at `/resume/resume/` remains available for the exporter and old bookmarks. The primary download links directly to the PDF.
 
-Playwright uses port `4322` and builds test fixtures under `work/`. Run `npm run test:integration` for the cross-page journey alone. The local Lighthouse audit writes reports to `work/audits/` and checks the client JavaScript size.
+Playwright uses port `4322` and builds test fixtures under `work/`. Run `npm run test:integration` for the cross-page journey alone.
+
+`npm run audit` checks Projects, the résumé and visible showcases with mobile Lighthouse and enforces a 30 KiB compressed JavaScript budget. Run `npm run audit -- --live` after deployment to check the same pages on GitHub Pages. Both commands save HTML and JSON reports under `work/audits/`.
 
 ## Deployment
 

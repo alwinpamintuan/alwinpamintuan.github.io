@@ -247,12 +247,13 @@ Use `npm run check` for Astro, TypeScript, YAML, and screenshot validation alone
 | Check | What it verifies |
 | --- | --- |
 | `npm test` or `npm run test:e2e` | CLI validation, generated routes and assets, downloads, PDF and Word contents, PDF print behavior, keyboard access, themes, reflow, and accessibility. |
-| `npm run audit` | Lighthouse reports for the résumé page and visible showcases, plus a 30 KiB gzip limit on client JavaScript. |
+| `npm run audit` | Mobile Lighthouse reports for Projects, the résumé and visible showcases, plus a 30 KiB gzip limit on client JavaScript. |
+| `npm run audit -- --live` | Mobile Lighthouse reports for the same routes on GitHub Pages. |
 | `npm run test:integration` | Navigation, downloads, and theme persistence across the two pages. |
 
 The test server needs port `4322`. Failure screenshots and traces go to `test-results/`. The suite builds sample and hidden-content variants in `work/fixture-site` and `work/visibility-site`, with their own PDF and Word exports. `PORTFOLIO_CONTENT_FILE` selects the fixture in child processes. The production build uses `src/content/resume.yml` by default.
 
-Lighthouse writes reports to `work/audits/` and checks for scores of at least 95. In sample mode, it allows the expected indexing failure in SEO. These local results describe the tested pages and conditions.
+Lighthouse writes reports to `work/audits/` and checks for scores of at least 95. Local sample builds allow the expected indexing failure in SEO. Live reports have a `live-` filename prefix.
 
 The automated DOCX checks inspect text and credential links. Open Word or LibreOffice to check pagination after an export change. PDF checks cover rendering and text separately. [Document tests](../tests/browser/documents.spec.ts)
 

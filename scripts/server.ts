@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { gzipSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { resolve, sep, extname } from 'node:path';
 import type { AddressInfo } from 'node:net';
@@ -15,8 +16,18 @@ export async function serveDist(port = 0, directory = 'dist') {
       if (path.endsWith('/')) path += 'index.html';
       const file = resolve(root, `.${path}`);
       if (!file.startsWith(`${root}${sep}`)) { res.writeHead(403).end(); return; }
-      res.setHeader('Content-Type', mime[extname(file)] ?? 'application/octet-stream');
-      res.end(await readFile(file));
+      const body = await readFile(file);
+      const type = mime[extname(file)] ?? 'application/octet-stream';
+      res.setHeader('Content-Type', type);
+      if (type.startsWith('text/') || type === 'image/svg+xml') {
+        res.setHeader('Vary', 'Accept-Encoding');
+        if (req.headers['accept-encoding']?.split(',').some((encoding) => encoding.trim() === 'gzip')) {
+          res.setHeader('Content-Encoding', 'gzip');
+          res.end(gzipSync(body));
+          return;
+        }
+      }
+      res.end(body);
     } catch { res.writeHead(404).end('Not found'); }
   });
   await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve));
