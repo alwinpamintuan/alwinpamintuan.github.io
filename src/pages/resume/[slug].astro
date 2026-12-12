@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { sitePath } from '../../lib/urls';
 import Layout from '../../layouts/Layout.astro';
+import '../../styles/resume.css';
 import Pipeline from '../../components/Pipeline.astro';
 import { loadContent, type Work } from '../../lib/content';
 export const getStaticPaths = (() => loadContent().work.filter((work) => work.visible && work.slug).map((work) => ({ params: { slug: work.slug }, props: { work } }))) satisfies GetStaticPaths;

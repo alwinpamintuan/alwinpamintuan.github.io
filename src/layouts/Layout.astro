@@ -1,13 +1,10 @@
 ---
 import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
-import '@fontsource/inter/latin-600.css';
 import sansRegular from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import '../styles/site-tokens.css';
 import '../styles/global.css';
-import '../styles/resume.css';
 import '../styles/site-chrome.css';
 import '../styles/site-transitions.css';
 import type { Resume } from '../lib/content';
@@ -51,6 +48,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <title>{pageTitle}</title>
+    <slot name="head" />
   </head>
   <body class:list={[projects && "projects", document && 'document-page']}>
     <a class="skip-link" href="#main">Skip to content</a>

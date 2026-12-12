@@ -5,7 +5,8 @@ import { loadContent } from '../lib/content';
 import { home } from '../data/home';
 import { projects } from '../data/projects';
 import { packBento } from '../data/bento';
-import '@fontsource/inter/latin-600-italic.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import { headingFonts } from '../lib/heading-fonts';
 import '../styles/projects.css';
 
 const lines = home.heading.split('\n');
@@ -13,6 +14,7 @@ const content = loadContent();
 const spans = packBento(projects.length);
 ---
 <Layout content={content} title="Projects" description={home.intro}>
+  <style slot="head" is:inline set:html={await headingFonts(lines)} />
   <main id="main" tabindex="-1" class="bench">
     <section class="introduction" style={{'--span':spans[0]}}>
       <h1>{lines.map((line, index) => (

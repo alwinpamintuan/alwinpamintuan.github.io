@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+#top, #main { scroll-margin-top: calc(var(--site-header-height) + 16px); }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: no-preference) {
   html[data-input="pointer"] { scroll-behavior: smooth; }

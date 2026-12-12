@@ -61,7 +61,14 @@ html { scrollbar-gutter: stable; }
   .contact-grid { gap:16px; }
   .site-footer { flex-direction:column; gap:0; align-items:flex-start; }
 }
-@media print { .site-footer { display:none !important; } }
+@page { size: A4; margin: 16mm; }
+@media print {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { color-scheme: light !important; }
+  html, body { background: white; color: black; }
+  .shell { width: auto; margin: 0; }
+  .site-header, .site-footer, .sample-banner, .skip-link { display: none !important; }
+}
 
 @media (min-width:1001px) {
   .header-nav a { position:relative; }
