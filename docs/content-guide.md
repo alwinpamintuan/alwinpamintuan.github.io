@@ -242,7 +242,7 @@ npm test
 npm run audit
 ```
 
-Use `npm run check` for Astro, TypeScript, YAML, and screenshot validation alone. The complete build runs those checks before generating the site and exports. [Install Chromium and run the site](../README.md#build-and-test)
+Use `npm run check` for Astro, TypeScript, YAML, and screenshot validation alone. The complete build runs those checks before generating the site and exports. [Install Chromium and run the site](../README.md#quick-start)
 
 | Check | What it verifies |
 | --- | --- |
@@ -256,12 +256,7 @@ Lighthouse writes reports to `work/audits/` and checks for scores of at least 95
 
 The automated DOCX checks inspect text and credential links. Open Word or LibreOffice to check pagination after an export change. PDF checks cover rendering and text separately. [Document tests](../tests/browser/documents.spec.ts)
 
-
-### Test policy
-
-Each test should name a concrete production failure it prevents. Use real YAML, builds, CLI subprocesses, browser interactions, and generated documents with independent expected results. The suite excludes unit tests, mocks, fabricated DOM content, cosmetic style assertions, and copy snapshots.
-
-Check theme changes and persistence through behavior, and keep accessibility, keyboard use, readable anchor targets, and reflow as gates. Third-party links are checked for their intended destinations. Their availability is outside CI. Screenshots are captured on failure.
+Write regression tests against built pages and generated documents. Use the YAML fixtures to cover optional content and check user-visible behavior, including focus and keyboard navigation. For external links, check the destination without depending on the third-party site being online.
 
 ### Before publishing
 
@@ -299,12 +294,11 @@ Optional collections default to empty lists. [Zod schema and document model](../
 
 ## Appearance
 
-The résumé and Projects hub share self-hosted Inter and IBM Plex Mono, solid paper and charcoal surfaces, and cobalt links and focus rings. Keep common files synchronized and keep page-specific screen styles and conventional document styles in their own place. [Shared files](../README.md#shared-personal-site) · [Résumé styles](../src/styles/resume.css)
+[Layout.astro](../src/layouts/Layout.astro) provides navigation, theme selection and the footer. [Résumé styles](../src/styles/resume.css) control the screen and print layouts. See [Motion and accessibility](../README.md#motion-and-accessibility) for input and reduced-motion behavior.
 
-- **Navigation.** The sticky header links the owner's name to the hub. The résumé adds links to populated sections and uses a native disclosure menu on compact screens. Anchor offsets and active-section tracking account for the header and short sections near the end. The shared footer contains contact links and Back to top.
-- **Theme.** The control works with a pointer, Space, or Enter. The `personal-site:theme` choice persists across both pages, including migration from `project-index:theme`. The page follows system changes until a choice is saved. Blocked storage keeps the current page's choice. Without JavaScript, the control is hidden, CSS follows the system theme, and native navigation remains available.
-- **Layout.** Screen titles use 36px, or 32px on mobile. Body text is 16px and metadata is at least 13px. Major sections have 24px top and 28px bottom padding. The desktop section label column is 160px wide with a 32px gap. Credential links align within each row.
-- **Motion and print.** Reduced motion removes physical feedback and page transitions. Screenshots keep their colors. The document view and both exports use a conventional white layout and their own typography.
+- The section menu lists visible sections that contain entries. The sticky header and anchor offsets keep navigation targets readable.
+- The theme follows the system until the visitor makes a choice. The `personal-site:theme` preference applies to both pages.
+- The résumé and document routes use the same printable document. Verify the PDF and Word exports separately after layout changes.
 
 ## GitHub Pages deployment
 
@@ -346,7 +340,7 @@ Pages serves static assets. Use a separate service for APIs, databases, and serv
 | The exporter cannot find the document view | Run `npm run build`, or run `npm run build:site` before `npm run export`. Check that the build and YAML match. |
 | Screenshot validation fails | Check the file under `public/resume/images/` and the `/images/` path in YAML. |
 | Work is missing | Check the entry's visibility and placement, and whether its homepage section is enabled. |
-| The browser or combined test server cannot start | Free port `4322` for the résumé suite or `4323` for cross-site testing. Check that the required builds exist. |
+| The browser test server cannot start | Free port `4322` and run `npm run build` before testing. |
 | GitHub Pages returns 404 | Check the repository name, Pages source, workflow logs, and deployment status. |
 | An independent app's assets return 404 | Check the base path and asset URLs in the app's repository. |
 | The site is excluded from indexing | Check `sample`, rebuild if needed, and inspect `robots.txt` and page metadata. |

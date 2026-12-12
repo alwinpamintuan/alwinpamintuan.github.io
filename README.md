@@ -12,7 +12,7 @@ npx playwright install chromium
 npm run dev
 ```
 
-The dev server previews HTML. Run the production build and preview to check downloads.
+Open the dev server at `/` for Projects and `/resume/` for the résumé. To test PDF and Word downloads, [build and preview the site](#build-and-test).
 
 ## Add a project
 
@@ -32,24 +32,35 @@ preview:
 
 The grid discovers files automatically. Smaller order values come first. The default is 100 and ties use the filename. Set `visible: false` to hide a project. The first two projects share the initial desktop area with the introduction and résumé. Additional rows scroll naturally.
 
-For a colored backdrop, set `preview.accent` to a quoted hex value such as `"#e1e7ff"`. For a custom illustration, create `src/previews/my-tool/Preview.astro` and add `component: my-tool` under `preview`. The screenshot remains the fallback if the component is absent. Use scoped styles, keep interactions inside the card, respect reduced motion and leave navigation to `ProjectCard.astro`. The card link opens the app. Its separate Preview button shows the screenshot in a native popover. Keep custom illustrations free of nested controls. The I/O and Raffler components are examples.
+The card opens the app. Its **Preview** button shows the screenshot in a native popover. The build reads the image dimensions so the popover can reserve space before the screenshot loads.
+
+- For a colored backdrop, set `preview.accent` to a quoted hex value such as `"#e1e7ff"`.
+- For a custom illustration, create `src/previews/my-tool/Preview.astro` and set `preview.component` to `my-tool`. The screenshot is the fallback.
+- Keep illustration styles scoped and leave links and controls to [ProjectCard.astro](src/components/ProjectCard.astro). See [I/O](src/previews/io/Preview.astro) and [Raffler](src/previews/raffler/Preview.astro).
 
 Edit the homepage introduction and the two cards linking Projects and Résumé in [home.yml](src/content/home.yml). Edit the name, role, contact details, career entries, skills, credentials and export profiles in [resume.yml](src/content/resume.yml). See the [résumé guide](docs/content-guide.md) for examples and document settings.
+
+## Motion and accessibility
+
+Shared timings and easing live in [site-tokens.css](src/styles/site-tokens.css). Keep keyboard navigation and disclosure changes immediate. Only apply hover movement on fine pointers that support hover. With reduced motion enabled, keep focus and color feedback visible and skip movement, smooth scrolling and page transitions.
+
+The [motion tests](tests/browser/motion.spec.ts) cover the Manila clock at midnight, keyboard navigation, screenshot previews and the split download button.
 
 ## Build and test
 
 ```sh
 npm run build
 npm test
+npm run audit
 npm run preview
 ```
 
 The build runs Astro and TypeScript checks, validates YAML, generates HTML and exports PDF and Word files to `dist/resume/downloads/`. Both formats are public. The document route at `/resume/resume/` remains available for the exporter and old bookmarks. The primary download links directly to the PDF.
 
-The browser suite uses port 4322 and builds sample fixtures outside the deployable directory. It checks keyboard access, themes, reflow, desktop height, links, accessibility and document contents. Run `npm run test:integration` for the cross-page journey alone.
+Playwright uses port `4322` and builds test fixtures under `work/`. Run `npm run test:integration` for the cross-page journey alone. The local Lighthouse audit writes reports to `work/audits/` and checks the client JavaScript size.
 
 ## Deployment
 
-GitHub Actions builds and tests this repository on pull requests. The main branch workflow publishes only `dist/`. No sibling checkout is required.
+Set the Pages source to **GitHub Actions**. The [deployment workflow](.github/workflows/deploy.yml) builds and tests pull requests and pushes to `main`. After checks pass on `main`, it publishes `dist/` to GitHub Pages.
 
-For the first cutover, keep the previous résumé workflow disabled. After publishing the unified build, check the live `/resume/` page and both download URLs. If GitHub Pages still serves the old project site at that path, unpublish that old Pages site once the new build is ready. Disabling a workflow leaves its last published site online. Keep the old repository for history and rollback.
+Verify [Projects](https://alwinpamintuan.github.io/), the [résumé](https://alwinpamintuan.github.io/resume/) and both download formats after deployment.
