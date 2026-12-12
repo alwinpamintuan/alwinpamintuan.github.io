@@ -1,0 +1,8 @@
+title: Raffler
+description: If Rappler made a raffle app.
+url: https://alwinpamintuan.github.io/raffler/
+order: 2
+preview:
+  image: /previews/raffler.webp
+  alt: Raffler’s live draw screen
+  component: raffler

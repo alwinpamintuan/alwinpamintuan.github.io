@@ -1,0 +1,106 @@
+# Career details and credential dates sourced from the saved LinkedIn profile.
+# The summary is concise editorial wording; no achievements or metrics are inferred.
+sample: false
+
+profile:
+  name: John Alwin Pamintuan
+  title: Senior Data Engineer
+  summary: Engineering dependable data.
+  document:
+    title: Senior Data Engineer
+    summary: false
+  introLocation: Metro Manila, Philippines
+  location: Makati City · Metro Manila
+  email: alwinpamintuan@gmail.com
+  documentName: Resume_JohnAlwinPamintuan_DataEngineer
+  links:
+    - label: GitHub
+      url: https://github.com/alwinpamintuan
+      includeInDocuments: false
+    - label: LinkedIn
+      url: https://www.linkedin.com/in/alwinpamintuan/
+
+sections:
+  - { id: experience, label: Experience }
+  - { id: selected, label: Selected Work }
+  - { id: other, label: More Projects }
+  - { id: expertise, label: Technical Skills }
+  - { id: certifications, label: Certifications }
+  - { id: education, label: Education }
+
+impact: []
+
+experience:
+  - id: globe
+    company: Globe Telecom
+    roles:
+      - title: Senior Data Engineer
+        start: "2026-05"
+        end: Present
+        highlights: []
+      - title: Data Engineer
+        start: "2022-10"
+        end: "2026-05"
+        highlights: []
+
+# Add current projects when ready.
+work: []
+
+expertise:
+  - area: Data platforms
+    tools: [Databricks, Snowflake]
+  - area: Cloud platforms
+    tools: [Google Cloud, AWS]
+  - area: Orchestration & ingestion
+    tools: [Apache Airflow, Apache NiFi]
+  - area: Transformation
+    tools: [Apache Spark, dbt]
+  - area: Programming
+    tools: [Python, Java]
+
+certifications:
+  - name: Databricks Certified Data Engineer Professional
+    issuer: Databricks
+    skills: [Databricks]
+    issued: "2026-11"
+    expires: "2028-11"
+    credentialUrl: https://credentials.databricks.com/b06ce90c-e4c5-4620-a51d-2cc556a2aa7c
+  - name: Databricks Certified Data Engineer Associate
+    issuer: Databricks
+    skills: [Databricks]
+    includeInDocuments: false
+    issued: "2026-04"
+    expires: "2028-04"
+    credentialUrl: https://credentials.databricks.com/2e3e8f41-9f83-47cd-8c37-71a99b884b28
+  - name: Google Generative AI Leader Certification
+    issuer: Google
+    issued: "2026-06"
+    expires: "2029-06"
+    credentialUrl: https://www.credly.com/badges/d3c800e3-9fe0-4e63-8438-f19e195f649b/linked_in_profile
+  - name: dbt Fundamentals
+    issuer: dbt Labs
+    skills: [dbt]
+    includeInDocuments: false
+    issued: "2024-10"
+    credentialUrl: https://credentials.getdbt.com/d7ffe721-bf68-41e9-898d-4499588d6e7d
+  - name: MongoDB Schema Design Patterns and Anti-patterns Skill Badge
+    issuer: MongoDB
+    includeInDocuments: false
+    issued: "2025-07"
+    credentialUrl: https://www.credly.com/badges/4bb8251a-87a7-456e-9d9b-c12e5d692e7e/linked_in_profile
+
+principles: []
+
+education:
+  - institution: University of the Philippines Los Baños
+    qualification: Bachelor of Science in Computer Science
+    honors: Magna cum laude
+    year: "2022"
+
+exports:
+  default: general
+  profiles:
+    - id: general
+      label: Data Engineering
+      highlightIds: []
+      workIds: []

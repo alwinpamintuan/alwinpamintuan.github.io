@@ -1,0 +1,8 @@
+title: I/O
+description: Test your keyboard, mouse, screen and more.
+url: https://alwinpamintuan.github.io/io/
+order: 1
+preview:
+  image: /previews/io.webp
+  alt: A peripheral testing workstation
+  component: io
