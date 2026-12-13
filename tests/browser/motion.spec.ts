@@ -59,6 +59,31 @@ test('keyboard navigation skips the route crossfade without an unhandled rejecti
   expect(errors).toEqual([]);
 });
 
+test('résumé preview scrolls to skills, resets on exit and stays still with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const card = page.getByRole('link', { name: 'View résumé' });
+  const stack = card.locator('.stack');
+  const sheet = card.locator('.sheet');
+  const initial = await sheet.evaluate(el => getComputedStyle(el).transform);
+  await card.hover();
+  await expect.poll(() => sheet.evaluate(el => getComputedStyle(el).transform)).not.toBe(initial);
+  const skills = card.locator('.skills');
+  if (await skills.count()) {
+    await expect.poll(() => skills.evaluate(el => Math.abs(el.getBoundingClientRect().top -
+      el.closest('.stack')!.getBoundingClientRect().top))).toBeLessThan(1);
+  }
+  await page.mouse.move(0, 0);
+  await expect(sheet).toHaveCSS('transform', initial);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await card.hover();
+  expect(await moving(stack)).toBe(false);
+  await expect(sheet).toHaveCSS('transform', initial);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(card.locator('.name')).toBeVisible();
+  expect(await sheet.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThan(150);
+});
+
 test('preview reserves image space and fades its backdrop for pointer entry', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');

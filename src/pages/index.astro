@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import ResumePreview from '../components/ResumePreview.astro';
 import { loadContent } from '../lib/content';
 import { home } from '../data/home';
 import { projects } from '../data/projects';
@@ -41,9 +42,7 @@ const spans = packBento(projects.length);
       </div>
     ))}
     <a class="frame career" href="/resume/" aria-label="View résumé" style={{'--span':spans.at(-1)}}>
-      <div class="papers" aria-hidden="true">
-        <div class="sheet"><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
+      <ResumePreview content={content} />
       <div class="caption">
         <div><h2>{home.toResume.heading}</h2><p>{home.toResume.description}</p></div>
         <span class="open">Résumé <span aria-hidden="true">→</span></span>
