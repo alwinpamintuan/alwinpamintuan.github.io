@@ -13,6 +13,25 @@ const cards = readdirSync('src/content/projects').filter(file => file.endsWith('
 const contacts = content.profile.links.map(link => [link.label, link.url] as const);
 const destinations = [...cards, ['View résumé','/resume/'] as const, ...contacts, ['Email','mailto:' + content.profile.email] as const];
 
+test('sitemap includes visible homepage projects hosted on this site', async ({ page, request }) => {
+  const sitemap = await request.get('/sitemap.xml');
+  expect(sitemap.ok()).toBeTruthy();
+  const urls = await page.evaluate(xml => {
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    return Array.from(doc.querySelectorAll('url > loc'), loc => loc.textContent ?? '');
+  }, await sitemap.text());
+  const origin = 'https://alwinpamintuan.github.io';
+  expect(urls).toContain(origin + '/');
+  expect(urls).toContain(origin + '/resume/');
+  expect(new Set(urls).size).toBe(urls.length);
+  for (const url of urls) expect(new URL(url).origin).toBe(origin);
+  for (const [, href] of cards) {
+    const url = new URL(href);
+    url.hash = '';
+    if (url.origin === origin) expect(urls).toContain(url.href);
+  }
+});
+
 test('project and contact links expose the intended native destinations', async ({ page, request }) => {
   await page.goto('/');
   for (const [name, href] of destinations) {
