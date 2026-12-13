@@ -4,5 +4,8 @@ url: https://alwinpamintuan.github.io/raffler/
 order: 2
 preview:
   image: /previews/raffler.webp
-  alt: Raffler’s live draw screen
-  component: raffler
+  alt: Raffler’s live draw with six sample participants and the entry panel
+  card: /previews/raffler-card.webp
+  hover: /previews/raffler-hover.webp
+  video: /previews/raffler.webm
+  accent: "#141e38"

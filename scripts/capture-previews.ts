@@ -1,0 +1,113 @@
+import { readFile } from 'node:fs/promises';
+import { globSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { chromium, type Page } from '@playwright/test';
+import sharp from 'sharp';
+import { parse } from 'yaml';
+
+// Playwright installs a WebM encoder alongside Chromium. Allow a system FFmpeg too.
+const cache = chromium.executablePath().split(/[\\/]chromium-\d+[\\/]/)[0]!;
+const [binary] = globSync('ffmpeg-*/ffmpeg*', { cwd: cache });
+const ffmpeg = process.env.FFMPEG_PATH ?? (binary ? join(cache, binary) : 'ffmpeg');
+
+async function freeze(page: Page) {
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 500));
+}
+
+async function record(page: Page, clip: { x: number; y: number; width: number; height: number },
+  count: number, step: (frame: number) => Promise<void>) {
+  const frames: Buffer[] = [];
+  for (let frame = 0; frame < count; frame++) {
+    await step(frame);
+    await page.clock.runFor(32);
+    frames.push(await page.screenshot({ type: 'jpeg', quality: 94, clip }));
+  }
+  return frames;
+}
+
+function encode(frames: Buffer[], path: string) {
+  execFileSync(ffmpeg, [
+    '-loglevel', 'error', '-f', 'image2pipe', '-r', '30', '-c:v', 'mjpeg', '-i', 'pipe:0',
+    '-vf', 'scale=min(1680\\,iw):-2', '-pix_fmt', 'yuv420p', '-c:v', 'libvpx',
+    '-crf', '14', '-b:v', '1000k', '-cpu-used', '3', '-y', path,
+  ], { input: Buffer.concat(frames) });
+}
+
+async function workstation(page: Page) {
+  const keyboard = page.getByRole('button', { name: 'Test keyboard' });
+  await keyboard.waitFor();
+  await page.getByRole('img', { name: 'Interactive workstation illustration' }).waitFor();
+  const image = await page.screenshot();
+
+  // Frame the WebGL scene without the floating navigation or test controls.
+  await page.setViewportSize({ width: 2800, height: 750 });
+  await page.addStyleTag({ content: '#app > :not(canvas) { opacity: 0 !important; }' });
+  const clip = { x: 0, y: 0, width: 2800, height: 590 };
+  await freeze(page);
+  await page.clock.runFor(300);
+  const card = await page.screenshot({ clip });
+  await keyboard.dispatchEvent('click');
+  const keys = 'QAZWSXEDCRFVTGBYHNUJMIKOLP';
+  const frames = await record(page, clip, 86, async frame => {
+    const index = (frame - 17) / 2;
+    if (keys[index]) await page.keyboard.press('Key' + keys[index]);
+    if (frame === 71) await page.keyboard.down('Space');
+    if (frame === 79) await page.keyboard.up('Space');
+  });
+  await page.getByRole('region', { name: 'keyboard test' }).waitFor();
+  return { image, card, hover: await page.screenshot({ clip }), frames };
+}
+
+async function raffle(page: Page) {
+  await page.getByRole('button', { name: 'Load sample names' }).click();
+  const draw = page.getByRole('button', { name: 'Draw a winner' });
+  await draw.waitFor();
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => document.fonts.ready);
+  await freeze(page);
+  const image = await page.screenshot({ animations: 'disabled' });
+  const stage = page.locator('.stage-scene');
+  const clip = await stage.boundingBox();
+  if (!clip) throw new Error('Missing raffle stage');
+  const card = await page.screenshot({ clip });
+  await draw.dispatchEvent('click');
+  // The JS clock controls the result timer. CSS runs on a separate timeline.
+  const frames = await record(page, clip, 118, async () => {
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations()) {
+        const time = animation.playState === 'paused' ? Number(animation.currentTime) : 0;
+        animation.pause();
+        animation.currentTime = time + 32;
+      }
+    });
+  });
+  await page.getByText('Winner announced', { exact: true }).waitFor();
+  return { image, card, hover: await page.screenshot({ clip }), frames };
+}
+
+const browser = await chromium.launch();
+try {
+  for (const [id, capture] of Object.entries({ io: workstation, raffler: raffle })) {
+    const { url, preview } = parse(await readFile(`src/content/projects/${id}.yml`, 'utf8'));
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference', colorScheme: 'light',
+    });
+    await page.clock.install();
+    const response = await page.goto(url);
+    if (!response?.ok()) throw new Error(`${url} returned ${response?.status()}`);
+    const { frames, ...screenshots } = await capture(page);
+    if (!/^\/previews\/[\w-]+\.webm$/.test(preview.video)) throw new Error(`Invalid ${id} preview.video`);
+    encode(frames, 'public' + preview.video);
+    console.log('Recorded ' + preview.video);
+    for (const [key, png] of Object.entries(screenshots)) {
+      const path = preview[key];
+      if (!/^\/previews\/[\w-]+\.webp$/.test(path)) throw new Error(`Invalid ${id} preview.${key}`);
+      await sharp(png).webp({ quality: 90 }).toFile('public' + path);
+      console.log('Captured ' + path);
+    }
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}

@@ -34,9 +34,15 @@ The grid discovers files automatically. Smaller order values come first. The def
 
 The card opens the app. Its **Preview** button shows the screenshot in a native popover. The build reads the image dimensions so the popover can reserve space before the screenshot loads.
 
-- For a colored backdrop, set `preview.accent` to a quoted hex value such as `"#e1e7ff"`.
-- For a custom illustration, create `src/previews/my-tool/Preview.astro` and set `preview.component` to `my-tool`. The screenshot is the fallback.
-- Keep illustration styles scoped and leave links and controls to [ProjectCard.astro](src/components/ProjectCard.astro). See [I/O](src/previews/io/Preview.astro) and [Raffler](src/previews/raffler/Preview.astro).
+By default the card and popover share `preview.image`. Set `preview.card` to a separate crop for the grid and `preview.hover` to a matching screenshot of the app in use. An optional `preview.accent` such as `"#141e38"` keeps the crop centered on a colored backdrop instead of filling the card.
+
+Set `preview.video` to a silent WebM clip to play a demo once per pointer hover. Moving away stops playback. Keyboard focus, reduced motion and browsers without video support use the second screenshot.
+
+### Refresh the project previews
+
+Run `npm run capture:previews` after deploying changes to I/O or Raffler. The [capture script](scripts/capture-previews.ts) opens each public URL in a fresh Playwright session, tests keys in I/O and draws a winner from Raffler’s built-in sample names. The winner can change between runs. It uses Playwright’s FFmpeg to encode the clips. Set `FFMPEG_PATH` to use another installation. Review the WebP and WebM files in `public/previews/` before committing them. Builds and visitors use those local files and never run the capture script.
+
+To automate another project, add a capture function and register its YAML filename stem in the script. Projects with manually supplied screenshots need no script changes.
 
 Edit the homepage introduction and the two cards linking Projects and Résumé in [home.yml](src/content/home.yml). Edit the name, role, contact details, career entries, skills, credentials and export profiles in [resume.yml](src/content/resume.yml). See the [résumé guide](docs/content-guide.md) for examples and document settings.
 

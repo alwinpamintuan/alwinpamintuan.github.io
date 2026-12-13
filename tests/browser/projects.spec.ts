@@ -9,7 +9,7 @@ const cards = readdirSync('src/content/projects').filter(file => file.endsWith('
   .map(file => ({ file, data: parse(readFileSync('src/content/projects/' + file, 'utf8')) }))
   .filter(({ data }) => data.visible !== false)
   .sort((a,b) => (a.data.order ?? 100) - (b.data.order ?? 100) || a.file.localeCompare(b.file))
-  .map(({data}) => ['Open ' + data.title, data.url] as const);
+  .map(({data}) => ['Open ' + data.title, data.url, data.preview] as const);
 const contacts = content.profile.links.map(link => [link.label, link.url] as const);
 const destinations = [...cards, ['View résumé','/resume/'] as const, ...contacts, ['Email','mailto:' + content.profile.email] as const];
 
@@ -141,6 +141,54 @@ for (const [width,height] of [[1280,720],[1366,768],[1440,900],[1536,864],[1920,
     }
   });
 }
+
+test('project demos play on hover, stop on exit and respect preference changes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  for (const [name, , preview] of cards) {
+    if (!preview.video) continue;
+    const card = page.getByRole('link', { name, exact: true });
+    const video = card.locator('video');
+    await expect(video).toHaveAttribute('src', preview.video);
+    await expect(video).toHaveJSProperty('paused', true);
+    await card.hover();
+    await expect(video).toHaveCSS('opacity', '1');
+    await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0.3);
+    await page.mouse.move(0, 0);
+    await expect(video).toHaveJSProperty('paused', true);
+    await expect(video).toHaveCSS('opacity', '0');
+    await card.hover();
+    await expect(video).toHaveJSProperty('paused', false);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(video).toHaveJSProperty('paused', true);
+    await expect(video).toHaveCSS('opacity', '0');
+    await page.mouse.move(0, 0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+  }
+});
+
+test('project cards offer stills for reduced motion and keyboard focus', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  for (const [name, , preview] of cards) {
+    const link = page.getByRole('link', { name, exact: true });
+    await expect(link.locator('.well img').first()).toHaveAttribute('src', preview.card ?? preview.image);
+    if (!preview.hover) continue;
+    const image = link.locator('.interaction');
+    await expect(image).toHaveAttribute('src', preview.hover);
+    await expect(image).toHaveCSS('opacity', '0');
+    await link.hover();
+    await expect(image).toHaveCSS('opacity', '1');
+    await image.evaluate((img: HTMLImageElement) => img.decode());
+    await page.mouse.move(0, 0);
+    await expect(image).toHaveCSS('opacity', '0');
+    await page.keyboard.press('Tab');
+    await link.focus();
+    await expect(image).toHaveCSS('opacity', '1');
+    await page.keyboard.press('Tab');
+    await expect(image).toHaveCSS('opacity', '0');
+  }
+});
 
 test('project screenshots open independently and return keyboard focus', async ({page}) => {
   await page.goto('/');

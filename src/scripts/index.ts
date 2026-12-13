@@ -1,3 +1,22 @@
+const allowPreview = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+for (const video of document.querySelectorAll<HTMLVideoElement>('.well video')) {
+  const card = video.closest<HTMLAnchorElement>('.frame')!;
+  const stop = () => {
+    video.pause();
+    card.classList.remove('playing');
+  };
+  card.addEventListener('pointerenter', event => {
+    if (!allowPreview.matches || event.pointerType === 'touch') return;
+    card.classList.add('playing');
+    video.currentTime = 0;
+    void video.play().catch(error => {
+      if (error.name !== 'AbortError') stop();
+    });
+  });
+  card.addEventListener('pointerleave', stop);
+  allowPreview.addEventListener('change', stop);
+}
+
 const backToTop = document.querySelector<HTMLAnchorElement>('.site-footer .back-to-top');
 
 if (backToTop) {

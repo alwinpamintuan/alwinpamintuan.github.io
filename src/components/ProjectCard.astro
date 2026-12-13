@@ -1,21 +1,18 @@
 ---
 import { readFile } from 'node:fs/promises';
 import { imageMetadata } from 'astro/assets/utils';
-import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import type { Project } from '../lib/projects';
 
 interface Props { project: Project; eager: boolean }
 const { project, eager } = Astro.props;
 const { preview } = project;
 const { width, height } = await imageMetadata(await readFile('public' + preview.image), preview.image);
-const components = import.meta.glob<AstroComponentFactory>('../previews/*/Preview.astro', {
-  eager: true, import: 'default',
-});
-const Preview = components['../previews/' + preview.component + '/Preview.astro'];
 ---
 <a class="frame" href={project.url} aria-label={'Open ' + project.title} aria-describedby={'desc-' + project.id}>
-  <div class="well" style={{backgroundColor: preview.accent}}>
-    {Preview ? <Preview /> : <img src={preview.image} alt={preview.alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} />}
+  <div class:list={['well', { cropped: preview.card, inset: preview.accent }]} style={{backgroundColor: preview.accent}}>
+    <img src={preview.card ?? preview.image} alt="" loading={eager ? 'eager' : 'lazy'} />
+    {preview.hover && <img class="interaction" src={preview.hover} alt="" loading="lazy" fetchpriority="low" />}
+    {preview.video && <video src={preview.video} poster={preview.card ?? preview.image} preload="none" muted playsinline aria-hidden="true"></video>}
   </div>
   <div class="caption">
     <div><h2>{project.title}</h2><p id={'desc-' + project.id}>{project.description}</p></div>
@@ -56,7 +53,7 @@ const Preview = components['../previews/' + preview.component + '/Preview.astro'
   .bar button { width:44px; height:44px; color:inherit; background:transparent; font-size:24px; }
   .snapshot img { display:block; width:100%; height:auto; max-height:calc(94svh - 70px); object-fit:contain; border-radius:10px; }
   @supports not selector(:popover-open) { .peek,.snapshot { display:none; } }
-  @container (width < 460px) {
+  @container (width < 560px) {
     .peek { width:34px; font-size:0; gap:0; padding:0; }
   }
   @media (prefers-reduced-motion:no-preference) {

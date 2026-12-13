@@ -7,6 +7,8 @@ export const homeSchema = z.strictObject({
   heading: text, intro: text, location: text,
   toResume: bridge, toProjects: bridge,
 });
+const screenshot = z.string().regex(/^\/previews\/[\w/-]+\.(png|webp|jpg|svg|avif)$/).refine(
+  path => existsSync('public' + path), 'Missing image in public/previews');
 const project = z.strictObject({
   title: text,
   description: text,
@@ -14,10 +16,12 @@ const project = z.strictObject({
   order: z.number().default(100),
   visible: z.boolean().default(true),
   preview: z.strictObject({
-    image: z.string().regex(/^\/previews\/[\w/-]+\.(png|webp|jpg|svg|avif)$/).refine(
-      path => existsSync('public' + path), 'Missing image in public/previews'),
+    image: screenshot,
     alt: text,
-    component: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    card: screenshot.optional(),
+    hover: screenshot.optional(),
+    video: z.string().regex(/^\/previews\/[\w-]+\.webm$/).refine(
+      path => existsSync('public' + path), 'Missing video in public/previews').optional(),
     accent: z.string().regex(/^#[a-f0-9]{6}$/i).optional(),
   }),
 });

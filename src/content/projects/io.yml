@@ -4,5 +4,7 @@ url: https://alwinpamintuan.github.io/io/
 order: 1
 preview:
   image: /previews/io.webp
-  alt: A peripheral testing workstation
-  component: io
+  alt: I/O’s 3D workstation with a dock for choosing which device to test
+  card: /previews/io-card.webp
+  hover: /previews/io-hover.webp
+  video: /previews/io.webm
