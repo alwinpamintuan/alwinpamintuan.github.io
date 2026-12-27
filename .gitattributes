@@ -1,0 +1,6 @@
+# Match Prettier across Windows and CI checkouts.
+*.astro text eol=lf
+*.css text eol=lf
+*.ts text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf

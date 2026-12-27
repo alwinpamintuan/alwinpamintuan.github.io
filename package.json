@@ -7,6 +7,8 @@
     "node": ">=24 <25"
   },
   "scripts": {
+    "format": "prettier --write src scripts tests astro.config.mjs playwright.config.ts package.json tsconfig*.json",
+    "format:check": "prettier --check src scripts tests astro.config.mjs playwright.config.ts package.json tsconfig*.json",
     "dev": "astro dev",
     "capture:previews": "tsx scripts/capture-previews.ts",
     "check": "astro check && tsc --project tsconfig.scripts.json --noEmit && tsx scripts/validate.ts",
@@ -37,6 +39,8 @@
     "jszip": "^3.10.2",
     "lighthouse": "^13.5.0",
     "pdfjs-dist": "^6.3.289",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
     "sharp": "^0.35.5",
     "subset-font": "^2.10.0",
     "tsx": "^4.23.15",

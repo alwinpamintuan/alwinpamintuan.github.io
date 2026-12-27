@@ -5,7 +5,9 @@ import { content } from '../support/content.ts';
 test('visitors navigate between both pages and retain their chosen theme', async ({ page, request }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
+  page.on('response', (response) => {
+    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+  });
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/');
   await page.getByRole('switch', { name: 'Dark mode' }).click();
@@ -14,7 +16,9 @@ test('visitors navigate between both pages and retain their chosen theme', async
   await expect(page.getByRole('switch', { name: 'Dark mode' })).toBeChecked();
   const dark = await page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor);
   await page.getByRole('switch', { name: 'Dark mode' }).click();
-  await expect.poll(() => page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(dark);
+  await expect
+    .poll(() => page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor))
+    .not.toBe(dark);
   await page.locator('.formats summary').click();
   for (const name of [/PDF/, /Word/]) {
     const href = await page.getByRole('link', { name }).getAttribute('href');

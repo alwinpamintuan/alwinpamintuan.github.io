@@ -13,11 +13,19 @@ const content = loadContent();
 const spans = packBento(projects.length);
 const priorityCount = 2;
 const fonts = await projectFonts(
-  [home.heading, ...projects.map(project => project.title)],
-  [content.profile.name, home.intro, home.location, home.toResume.heading, home.toResume.description,
-    ...content.profile.links.map(link => link.label), ...projects.map(project => project.description)],
+  [home.heading, ...projects.map((project) => project.title)],
+  [
+    content.profile.name,
+    home.intro,
+    home.location,
+    home.toResume.heading,
+    home.toResume.description,
+    ...content.profile.links.map((link) => link.label),
+    ...projects.map((project) => project.description),
+  ],
 );
 ---
+
 <Layout content={content} title="Projects" description={home.intro}>
   <Fragment slot="head">
     {projects.slice(0, priorityCount).map(({ preview }) => (
@@ -27,18 +35,28 @@ const fonts = await projectFonts(
   </Fragment>
   <main id="main" tabindex="-1">
     <div class="bench">
-      <section class="introduction" style={{'--span':spans[0]}}>
+      <section class="introduction" style={{ '--span': spans[0] }}>
         <h1>{home.heading}</h1>
         <p>{home.intro}</p>
         <span class="location">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
-          </svg>{home.location}
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+          {home.location}
           <time data-local-time hidden></time>
         </span>
       </section>
       {projects.map((project, i) => (
-        <div class="slot" style={{'--span':spans[i+1]}}>
+        <div class="slot" style={{ '--span': spans[i + 1] }}>
           <ProjectCard project={project} priority={i < priorityCount} />
         </div>
       ))}

@@ -7,9 +7,10 @@ export const GET: APIRoute = () => {
   const locations = new Set<string>();
   if (!content.sample) {
     const paths = [
-      '/', sitePath(),
-      ...content.work.filter(work => work.visible && work.slug).map(work => sitePath(work.slug + '/')),
-      ...projects.map(project => project.url),
+      '/',
+      sitePath(),
+      ...content.work.filter((work) => work.visible && work.slug).map((work) => sitePath(work.slug + '/')),
+      ...projects.map((project) => project.url),
     ];
     for (const path of paths) {
       const url = new URL(path, siteOrigin);
@@ -18,8 +19,13 @@ export const GET: APIRoute = () => {
       locations.add(url.href);
     }
   }
-  const entries = [...locations].map(url => `<url><loc>${url.replaceAll('&', '&amp;')}</loc></url>`).join('');
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</urlset>`, {
-    headers: { 'Content-Type': 'application/xml' },
-  });
+  const entries = [...locations]
+    .map((url) => `<url><loc>${url.replaceAll('&', '&amp;')}</loc></url>`)
+    .join('');
+  return new Response(
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</urlset>`,
+    {
+      headers: { 'Content-Type': 'application/xml' },
+    },
+  );
 };

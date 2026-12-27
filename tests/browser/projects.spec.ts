@@ -5,25 +5,34 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 import { content } from '../support/content.ts';
 
-const cards = readdirSync('src/content/projects').filter(file => file.endsWith('.yml'))
-  .map(file => ({ file, data: parse(readFileSync('src/content/projects/' + file, 'utf8')) }))
+const cards = readdirSync('src/content/projects')
+  .filter((file) => file.endsWith('.yml'))
+  .map((file) => ({ file, data: parse(readFileSync('src/content/projects/' + file, 'utf8')) }))
   .filter(({ data }) => data.visible !== false)
-  .sort((a,b) => (a.data.order ?? 100) - (b.data.order ?? 100) || a.file.localeCompare(b.file))
-  .map(({data}) => {
+  .sort((a, b) => (a.data.order ?? 100) - (b.data.order ?? 100) || a.file.localeCompare(b.file))
+  .map(({ data }) => {
     const action = data.action ?? 'Open';
     return { ...data, action, name: action + ' ' + data.title };
   });
 const projectLinks = cards.map(({ name, url }) => [name, url] as const);
-const contacts = content.profile.links.map(link => [link.label, link.url] as const);
-const destinations = [...projectLinks, ['View résumé','/resume/'] as const, ...contacts, ['Email','mailto:' + content.profile.email] as const];
+const contacts = content.profile.links.map((link) => [link.label, link.url] as const);
+const destinations = [
+  ...projectLinks,
+  ['View résumé', '/resume/'] as const,
+  ...contacts,
+  ['Email', 'mailto:' + content.profile.email] as const,
+];
 
 test('sitemap includes visible homepage projects hosted on this site', async ({ page, request }) => {
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.ok()).toBeTruthy();
-  const urls = await page.evaluate(xml => {
-    const doc = new DOMParser().parseFromString(xml, 'application/xml');
-    return Array.from(doc.querySelectorAll('url > loc'), loc => loc.textContent ?? '');
-  }, await sitemap.text());
+  const urls = await page.evaluate(
+    (xml) => {
+      const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      return Array.from(doc.querySelectorAll('url > loc'), (loc) => loc.textContent ?? '');
+    },
+    await sitemap.text(),
+  );
   const origin = 'https://alwinpamintuan.github.io';
   expect(urls).toContain(origin + '/');
   expect(urls).toContain(origin + '/resume/');
@@ -54,7 +63,9 @@ test('project and contact links expose the intended native destinations', async 
   for (const image of await page.getByRole('img').all()) {
     const src = await image.getAttribute('src');
     expect((await request.get(src!)).ok(), src!).toBeTruthy();
-    await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect
+      .poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
   }
 });
 
@@ -68,10 +79,10 @@ test('skip link and keyboard navigation reach the page actions', async ({ page }
   for (const name of [...destinations.map(([label]) => label), 'Back to top']) {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name, exact: true })).toBeFocused();
-    const card = cards.find(project => project.name === name);
+    const card = cards.find((project) => project.name === name);
     if (card) {
       await page.keyboard.press('Tab');
-      await expect(page.getByRole('button', {name: 'Preview ' + card.title})).toBeFocused();
+      await expect(page.getByRole('button', { name: 'Preview ' + card.title })).toBeFocused();
     }
   }
   await page.keyboard.press('Enter');
@@ -100,7 +111,8 @@ test('Back to top appears after scrolling and stays outside the cards', async ({
 });
 
 test('theme follows the system until selected and persists after reload', async ({ page }) => {
-  const background = () => page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor);
+  const background = () =>
+    page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor);
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   const toggle = page.getByRole('switch', { name: 'Dark mode' });
@@ -140,35 +152,55 @@ test('projects and contacts remain available without JavaScript', async ({ brows
     await expect(page.getByRole('switch')).toBeHidden();
     const light = await page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor);
     await page.emulateMedia({ colorScheme: 'dark' });
-    await expect.poll(() => page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(light);
-  } finally { await context.close(); }
-});
-
-for (const colorScheme of ['light', 'dark'] as const) test(`content remains accessible and reflows in ${colorScheme} mode`, async ({ page }) => {
-  await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-  for (const [width, height] of [[375, 960], [768, 960], [1440, 960], [640, 450]] as const) {
-    await page.setViewportSize({ width, height });
-    await page.goto('/');
-    await page.evaluate(() => document.fonts.ready);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px`).toBeTruthy();
-    const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    expect(audit.violations).toEqual([]);
+    await expect
+      .poll(() => page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor))
+      .not.toBe(light);
+  } finally {
+    await context.close();
   }
 });
 
-for (const [width,height] of [[1280,720],[1366,768],[1440,900],[1536,864],[1920,1080]] as const) {
-  test('desktop workbench fits at ' + width, async ({page}) => {
-    await page.setViewportSize({width,height});
+for (const colorScheme of ['light', 'dark'] as const)
+  test(`content remains accessible and reflows in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    for (const [width, height] of [
+      [375, 960],
+      [768, 960],
+      [1440, 960],
+      [640, 450],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        `${width}px`,
+      ).toBeTruthy();
+      const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      expect(audit.violations).toEqual([]);
+    }
+  });
+
+for (const [width, height] of [
+  [1280, 720],
+  [1366, 768],
+  [1440, 900],
+  [1536, 864],
+  [1920, 1080],
+] as const) {
+  test('desktop workbench fits at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height });
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
-    const projects = await page.locator('.slot .frame').evaluateAll(links =>
-      links.map(link => link.getBoundingClientRect().toJSON()));
+    const projects = await page
+      .locator('.slot .frame')
+      .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().toJSON()));
     for (const card of projects) {
       expect(card.height).toBeGreaterThanOrEqual(card.width / 2 - 0.5);
     }
     if (projects.length <= 2) {
       expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
-      await expect(page.locator('.contact-grid')).toBeInViewport({ratio:1});
+      await expect(page.locator('.contact-grid')).toBeInViewport({ ratio: 1 });
     }
   });
 }
@@ -208,13 +240,14 @@ test('a compartment lifts as a unit and keeps playing across its preview button'
   const video = card.locator('video');
   await card.hover();
   await expect(video).toHaveCSS('opacity', '1');
-  const position = () => card.evaluate(el => {
-    const slot = el.closest('.slot')!;
-    return {
-      lift: slot.getBoundingClientRect().top - el.getBoundingClientRect().top,
-      inset: slot.querySelector('.peek')!.getBoundingClientRect().top - el.getBoundingClientRect().top,
-    };
-  });
+  const position = () =>
+    card.evaluate((el) => {
+      const slot = el.closest('.slot')!;
+      return {
+        lift: slot.getBoundingClientRect().top - el.getBoundingClientRect().top,
+        inset: slot.querySelector('.peek')!.getBoundingClientRect().top - el.getBoundingClientRect().top,
+      };
+    });
   await expect.poll(position).toEqual({ lift: 4, inset: 17 });
   const time = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
   await button.hover();
@@ -234,7 +267,9 @@ test('a slow demo keeps the cover visible and falls back to the hover image on e
   test.skip(!project, 'Requires a project with both a demo and a hover image');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   let holdRequest!: (route: Route) => void;
-  const pending = new Promise<Route>(resolve => { holdRequest = resolve; });
+  const pending = new Promise<Route>((resolve) => {
+    holdRequest = resolve;
+  });
   await page.route('**' + project.preview.video, holdRequest);
   await page.goto('/');
   const card = page.getByRole('link', { name: project.name, exact: true });
@@ -248,16 +283,27 @@ test('a slow demo keeps the cover visible and falls back to the hover image on e
 });
 
 test('touch screens defer hover images until keyboard focus needs one', async ({ browser }) => {
-  const project = cards.find(({ preview }) => preview.hover && preview.hover !== (preview.card ?? preview.image));
+  const project = cards.find(
+    ({ preview }) => preview.hover && preview.hover !== (preview.card ?? preview.image),
+  );
   test.skip(!project, 'Requires a separate hover image');
-  const page = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 823 } });
+  const page = await browser.newPage({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 412, height: 823 },
+  });
   try {
     const requested = new Set<string>();
-    page.on('request', request => requested.add(new URL(request.url()).pathname));
+    page.on('request', (request) => requested.add(new URL(request.url()).pathname));
     await page.goto('/');
     const card = page.getByRole('link', { name: project.name, exact: true });
-    await card.locator('.well img').first().evaluate((img: HTMLImageElement) => img.decode());
-    await page.evaluate(async () => { await document.fonts.ready; });
+    await card
+      .locator('.well img')
+      .first()
+      .evaluate((img: HTMLImageElement) => img.decode());
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
     expect(requested.has(project.preview.hover)).toBe(false);
     await page.keyboard.press('Tab');
     await card.focus();
@@ -269,7 +315,7 @@ test('touch screens defer hover images until keyboard focus needs one', async ({
   }
 });
 
-test('project cards offer stills for reduced motion and keyboard focus', async ({page}) => {
+test('project cards offer stills for reduced motion and keyboard focus', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   for (const { name, preview } of cards) {
@@ -296,17 +342,19 @@ test('project cards offer stills for reduced motion and keyboard focus', async (
   }
 });
 
-test('project screenshots open independently and return keyboard focus', async ({page}) => {
+test('project screenshots open independently and return keyboard focus', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('header a[href="/resume/"]')).toHaveCount(0);
   for (const { url, title, action } of cards) {
-    const button = page.getByRole('button', { name: 'Preview ' + title, exact:true });
+    const button = page.getByRole('button', { name: 'Preview ' + title, exact: true });
     await button.press('Enter');
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('link')).toHaveAttribute('href', url);
     await expect(dialog.getByRole('link')).toContainText(action + ' app');
-    await expect.poll(() => dialog.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect
+      .poll(() => dialog.locator('img').evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(button).toBeFocused();
@@ -318,25 +366,35 @@ test('a narrow project card fits the title and arrow on one line', async ({ page
   await page.goto('/');
   const slot = page.locator('.slot').first();
   const title = slot.locator('.caption h2');
-  await title.evaluate(el => { el.textContent = 'Weekly Planner'; });
-  await page.evaluate(async () => { await document.fonts.ready; });
+  await title.evaluate((el) => {
+    el.textContent = 'Weekly Planner';
+  });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
 
   await page.addStyleTag({ content: '.slot:first-of-type { width:184px; }' });
   await expect(slot.locator('.open-arrow')).toBeVisible();
-  expect(await title.evaluate(el =>
-    el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) && el.scrollWidth <= el.clientWidth
-  )).toBe(true);
+  expect(
+    await title.evaluate(
+      (el) =>
+        el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) &&
+        el.scrollWidth <= el.clientWidth,
+    ),
+  ).toBe(true);
 });
 
-test('the introduction preserves intentional headline breaks on phones and desktops', async ({page}) => {
+test('the introduction preserves intentional headline breaks on phones and desktops', async ({ page }) => {
   const { heading } = parse(readFileSync('src/content/home.yml', 'utf8'));
   await page.goto('/');
   const title = page.locator('.introduction h1');
   await expect(title).toHaveText(heading);
   await page.evaluate(() => document.fonts.ready);
   for (const width of [375, 768, 1280, 1440, 1920]) {
-    await page.setViewportSize({width, height:720});
-    const lines = await title.evaluate(el => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+    await page.setViewportSize({ width, height: 720 });
+    const lines = await title.evaluate((el) =>
+      Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)),
+    );
     expect(lines, 'heading at ' + width).toBe(heading.split('\n').length);
   }
 });

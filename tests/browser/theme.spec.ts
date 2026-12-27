@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 
 // Prevent a system theme being ignored or an explicit choice being lost/overridden.
 test('system changes apply until a keyboard choice persists across routes and reload', async ({ page }) => {
-  const background = () => page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor);
+  const background = () =>
+    page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor);
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/resume/');
   const toggle = page.getByRole('switch', { name: 'Dark mode' });
@@ -46,6 +47,10 @@ test('system appearance still changes without JavaScript', async ({ browser }) =
     await expect(page.getByRole('switch')).toBeHidden();
     const light = await page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor);
     await page.emulateMedia({ colorScheme: 'dark' });
-    await expect.poll(() => page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(light);
-  } finally { await context.close(); }
+    await expect
+      .poll(() => page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor))
+      .not.toBe(light);
+  } finally {
+    await context.close();
+  }
 });

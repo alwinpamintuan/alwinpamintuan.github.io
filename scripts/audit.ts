@@ -17,7 +17,8 @@ async function checkScriptBudget() {
   for (const file of await readdir('dist', { recursive: true })) {
     if (!file.endsWith('.html')) continue;
     const html = await readFile(`dist/${file}`, 'utf8');
-    for (const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) if (match[1]?.trim()) inlineScripts.add(match[1]);
+    for (const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))
+      if (match[1]?.trim()) inlineScripts.add(match[1]);
   }
   for (const script of inlineScripts) compressed += gzipSync(script).byteLength;
   console.log(`Client JavaScript: ${compressed} bytes gzip`);
@@ -34,22 +35,42 @@ const server = live ? undefined : await serveDist();
 const origin = server ? new URL(server.url).origin : siteOrigin;
 let chrome: Awaited<ReturnType<typeof launch>> | undefined;
 try {
-  chrome = await launch({ chromePath: chromium.executablePath(), chromeFlags: ['--headless'], userDataDir: browserProfile });
+  chrome = await launch({
+    chromePath: chromium.executablePath(),
+    chromeFlags: ['--headless'],
+    userDataDir: browserProfile,
+  });
   const data = loadContent();
   const sample = !live && data.sample;
   const showcases = data.work.filter((w) => w.visible && w.slug).map((w) => sitePath(`${w.slug}/`));
   for (const route of ['/', siteBase, ...showcases]) {
-    const result = await lighthouse(`${origin}${route}`, { port: chrome.port, output: 'html', onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'] });
+    const result = await lighthouse(`${origin}${route}`, {
+      port: chrome.port,
+      output: 'html',
+      onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
+    });
     if (!result) throw new Error('Lighthouse returned no result');
     const page = route === '/' ? 'projects' : route.slice(1, -1).replaceAll('/', '-');
     const name = live ? `live-${page}` : page;
     await writeFile(`work/audits/${name}.html`, result.report as string);
     await writeFile(`work/audits/${name}.json`, JSON.stringify(result.lhr, null, 2));
-    const scores = Object.fromEntries(Object.entries(result.lhr.categories).map(([key, value]) => [key, Math.round((value.score ?? 0) * 100)]));
-    console.log(`${origin}${route}: ${JSON.stringify(scores)}${sample ? ' (sample noindex affects SEO)' : ''}`);
-    const seoFailures = result.lhr.categories.seo?.auditRefs.filter((ref) => ref.weight > 0 && result.lhr.audits[ref.id]?.score === 0).map((ref) => ref.id) ?? [];
-    if (sample && seoFailures.some((id) => id !== 'is-crawlable')) throw new Error(`Unexpected sample SEO failure: ${seoFailures.join(', ')}`);
-    for (const [key, score] of Object.entries(scores)) if (score < 95 && !(sample && key === 'seo')) throw new Error(`${route} ${key} is below 95: ${score}`);
+    const scores = Object.fromEntries(
+      Object.entries(result.lhr.categories).map(([key, value]) => [
+        key,
+        Math.round((value.score ?? 0) * 100),
+      ]),
+    );
+    console.log(
+      `${origin}${route}: ${JSON.stringify(scores)}${sample ? ' (sample noindex affects SEO)' : ''}`,
+    );
+    const seoFailures =
+      result.lhr.categories.seo?.auditRefs
+        .filter((ref) => ref.weight > 0 && result.lhr.audits[ref.id]?.score === 0)
+        .map((ref) => ref.id) ?? [];
+    if (sample && seoFailures.some((id) => id !== 'is-crawlable'))
+      throw new Error(`Unexpected sample SEO failure: ${seoFailures.join(', ')}`);
+    for (const [key, score] of Object.entries(scores))
+      if (score < 95 && !(sample && key === 'seo')) throw new Error(`${route} ${key} is below 95: ${score}`);
   }
 } finally {
   if (chrome) {
@@ -61,5 +82,6 @@ try {
     await exited;
   }
   await server?.close();
-  if (browserProfile.startsWith(`${auditRoot}${sep}`)) await rm(browserProfile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  if (browserProfile.startsWith(`${auditRoot}${sep}`))
+    await rm(browserProfile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

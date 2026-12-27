@@ -1,4 +1,6 @@
-const allowPreview = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+const allowPreview = matchMedia(
+  '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+);
 const previewDelay = 120;
 for (const video of document.querySelectorAll<HTMLVideoElement>('.well video')) {
   const card = video.closest<HTMLAnchorElement>('.frame')!;
@@ -11,7 +13,7 @@ for (const video of document.querySelectorAll<HTMLVideoElement>('.well video')) 
     card.classList.remove('previewing', 'playing');
   };
   // The stationary slot includes both the moving link and its preview button.
-  slot.addEventListener('pointerenter', event => {
+  slot.addEventListener('pointerenter', (event) => {
     if (!allowPreview.matches || event.pointerType === 'touch') return;
     if (snapshot.popover && snapshot.matches(':popover-open')) return;
     // Keep the cover in place until the pointer settles and playback starts.
@@ -43,8 +45,8 @@ for (const snapshot of document.querySelectorAll<HTMLElement>('.snapshot')) {
     const x = rect.left + rect.width / 2 - document.documentElement.clientWidth / 2;
     const y = rect.top + rect.height / 2 - window.innerHeight / 2;
     const width = parseFloat(getComputedStyle(snapshot).width);
-    const height = Math.min(window.innerHeight, width * image.height / image.width);
-    const scale = Math.min(.85, rect.width / width, rect.height / height);
+    const height = Math.min(window.innerHeight, (width * image.height) / image.width);
+    const scale = Math.min(0.85, rect.width / width, rect.height / height);
     snapshot.style.setProperty('--from-card', `translate(${x}px, ${y}px) scale(${scale})`);
   });
 }
@@ -88,7 +90,9 @@ const clock = document.querySelector<HTMLTimeElement>('[data-local-time]');
 if (clock) {
   const minute = 60_000;
   const manila = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit',
+    timeZone: 'Asia/Manila',
+    hour: '2-digit',
+    minute: '2-digit',
   });
   const tick = () => {
     const now = new Date();
@@ -96,7 +100,7 @@ if (clock) {
     const previous = clock.textContent || manila.format(now.getTime() - minute);
     renderTime(clock, previous, manila.format(now));
     clock.hidden = false;
-    window.setTimeout(tick, minute - now.getTime() % minute);
+    window.setTimeout(tick, minute - (now.getTime() % minute));
   };
   tick();
 }

@@ -9,16 +9,32 @@ const compact = matchMedia('(max-width: 1000px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const root = document.documentElement;
 
-document.addEventListener('keydown', () => { root.dataset.input = 'keyboard'; }, true);
-document.addEventListener('pointerdown', () => { root.dataset.input = 'pointer'; }, true);
-document.addEventListener('click', event => {
-  root.dataset.input = event.detail > 0 ? 'pointer' : 'keyboard';
-}, true);
-window.addEventListener('pageswap', event => {
+document.addEventListener(
+  'keydown',
+  () => {
+    root.dataset.input = 'keyboard';
+  },
+  true,
+);
+document.addEventListener(
+  'pointerdown',
+  () => {
+    root.dataset.input = 'pointer';
+  },
+  true,
+);
+document.addEventListener(
+  'click',
+  (event) => {
+    root.dataset.input = event.detail > 0 ? 'pointer' : 'keyboard';
+  },
+  true,
+);
+window.addEventListener('pageswap', (event) => {
   const transition = event.viewTransition;
   if (!transition || root.dataset.input === 'pointer') return;
   // skipTransition() rejects ready when the browser has not captured the page yet.
-  void transition.ready.catch(error => {
+  void transition.ready.catch((error) => {
     if (error.name !== 'AbortError') throw error;
   });
   transition.skipTransition();
@@ -50,15 +66,23 @@ const setMenu = (open: boolean, animate = false): void => {
   menu.open = true;
   navigation.inert = !open;
   const trigger = menu.querySelector('summary')?.getBoundingClientRect();
-  if (trigger) navigation.style.transformOrigin = (trigger.left + trigger.width / 2 - navigation.getBoundingClientRect().left) + 'px 0px';
+  if (trigger)
+    navigation.style.transformOrigin =
+      trigger.left + trigger.width / 2 - navigation.getBoundingClientRect().left + 'px 0px';
   const tokens = getComputedStyle(root);
-  menuAnimation = navigation.animate([from, open
-    ? { transform: 'translateY(0px) scale(1)', opacity: '1' }
-    : { transform: 'translateY(-6px) scale(.97)', opacity: '0' }], {
-    duration: parseFloat(tokens.getPropertyValue('--motion-menu')) || 180,
-    easing: tokens.getPropertyValue('--ease').trim(),
-    fill: 'both',
-  });
+  menuAnimation = navigation.animate(
+    [
+      from,
+      open
+        ? { transform: 'translateY(0px) scale(1)', opacity: '1' }
+        : { transform: 'translateY(-6px) scale(.97)', opacity: '0' },
+    ],
+    {
+      duration: parseFloat(tokens.getPropertyValue('--motion-menu')) || 180,
+      easing: tokens.getPropertyValue('--ease').trim(),
+      fill: 'both',
+    },
+  );
   menuAnimation.onfinish = finishMenu;
 };
 let scheduled = false;
@@ -101,19 +125,28 @@ const schedule = (): void => {
 };
 
 const measure = (): void => {
-  if (header) document.documentElement.style.setProperty('--site-header-height', header.getBoundingClientRect().height + 'px');
+  if (header)
+    document.documentElement.style.setProperty(
+      '--site-header-height',
+      header.getBoundingClientRect().height + 'px',
+    );
   schedule();
 };
 
 if (header) {
   header.dataset.navigationEnhanced = '';
-  const resetMenu = (): void => { setMenu(!compact.matches); measure(); };
+  const resetMenu = (): void => {
+    setMenu(!compact.matches);
+    measure();
+  };
   menu?.querySelector('summary')?.addEventListener('click', (event) => {
     if (!compact.matches || !menu) return;
     event.preventDefault();
     setMenu(menuAnimation ? !requestedOpen : !menu.open, event.detail > 0);
   });
-  reducedMotion.addEventListener('change', () => { if (reducedMotion.matches && menuAnimation) finishMenu(); });
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches && menuAnimation) finishMenu();
+  });
   resetMenu();
   compact.addEventListener('change', resetMenu);
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measure).observe(header);
@@ -126,10 +159,14 @@ if (header) {
     link.addEventListener('click', (event) => {
       if (!compact.matches || !menu) return;
       setMenu(false);
-      if (event.detail === 0) requestAnimationFrame(() => {
-        const destination = destinations[index];
-        if (destination) { destination.tabIndex = -1; destination.focus({ preventScroll: true }); }
-      });
+      if (event.detail === 0)
+        requestAnimationFrame(() => {
+          const destination = destinations[index];
+          if (destination) {
+            destination.tabIndex = -1;
+            destination.focus({ preventScroll: true });
+          }
+        });
     });
   });
   document.addEventListener('keydown', (event) => {
@@ -139,6 +176,7 @@ if (header) {
     }
   });
   document.addEventListener('click', (event) => {
-    if (compact.matches && menu?.open && event.target instanceof Node && !menu.contains(event.target)) setMenu(false, event.detail > 0);
+    if (compact.matches && menu?.open && event.target instanceof Node && !menu.contains(event.target))
+      setMenu(false, event.detail > 0);
   });
 }

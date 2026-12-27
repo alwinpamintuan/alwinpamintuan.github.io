@@ -9,14 +9,14 @@
   --accent-wash: #e2e8f8;
   --sans: 'Inter', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-color: 140ms;
   --motion-press: 160ms;
   --motion-release: 100ms;
   --motion-panel: 200ms;
   --motion-settle: 260ms;
   --motion-menu: 180ms;
-  --spring: linear(0, .165 8%, .484 20%, .775 35%, .95 52%, 1.015 70%, 1.012 85%, 1);
+  --spring: linear(0, 0.165 8%, 0.484 20%, 0.775 35%, 0.95 52%, 1.015 70%, 1.012 85%, 1);
   --site-header-height: 76px;
   --shell-width: 1120px;
   --gutter: clamp(20px, 5vw, 64px);
@@ -48,5 +48,11 @@
     --accent-wash: #2b354b;
   }
 }
-::selection { background: var(--accent); color: var(--paper); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}

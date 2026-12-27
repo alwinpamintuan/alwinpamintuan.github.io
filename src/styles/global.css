@@ -1,25 +1,101 @@
-* { box-sizing: border-box; }
-#top, #main { scroll-margin-top: calc(var(--site-header-height) + 16px); }
-[hidden] { display: none !important; }
+* {
+  box-sizing: border-box;
+}
+#top,
+#main {
+  scroll-margin-top: calc(var(--site-header-height) + 16px);
+}
+[hidden] {
+  display: none !important;
+}
 @media (prefers-reduced-motion: no-preference) {
-  html[data-input="pointer"] { scroll-behavior: smooth; }
+  html[data-input='pointer'] {
+    scroll-behavior: smooth;
+  }
 }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.65 var(--sans); }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.65 var(--sans);
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
 @media (hover: hover) and (pointer: fine) {
-  a:hover { color: var(--accent); }
+  a:hover {
+    color: var(--accent);
+  }
 }
-a, button { transition: color var(--motion-color) ease, background-color var(--motion-color) ease; }
-html[data-input="keyboard"] :is(a, button, summary, .hero-actions),
-html[data-input="keyboard"] .header-nav a::after,
-html[data-input="keyboard"] .theme-track::before,
-html[data-input="keyboard"] .formats :is(div, svg) { transition: none !important; }
-button { font: inherit; }
-img, svg { max-width: 100%; }
-figure, p, h1, h2, h3, h4, ul, dl, dd { margin: 0; }
-h1, h2, h3, h4 { font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
-.shell { width: min(var(--shell-width), calc(100% - var(--gutter) * 2)); margin-inline: auto; }
-.skip-link { position: fixed; left: 1rem; top: -6rem; background: var(--ink); color: var(--paper); padding: .75rem 1rem; z-index: 10; }
-.skip-link:focus { top: 1rem; }
-.sample-banner { padding: 8px 24px; text-align: center; border-bottom: 1px solid var(--line); font: 13px/1.5 var(--mono); color: var(--muted); }
-.sample-dot { display: inline-block; width: 5px; height: 5px; background: var(--accent); margin-right: 6px; vertical-align: middle; }
+a,
+button {
+  transition:
+    color var(--motion-color) ease,
+    background-color var(--motion-color) ease;
+}
+html[data-input='keyboard'] :is(a, button, summary, .hero-actions),
+html[data-input='keyboard'] .header-nav a::after,
+html[data-input='keyboard'] .theme-track::before,
+html[data-input='keyboard'] .formats :is(div, svg) {
+  transition: none !important;
+}
+button {
+  font: inherit;
+}
+img,
+svg {
+  max-width: 100%;
+}
+figure,
+p,
+h1,
+h2,
+h3,
+h4,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.shell {
+  width: min(var(--shell-width), calc(100% - var(--gutter) * 2));
+  margin-inline: auto;
+}
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -6rem;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.75rem 1rem;
+  z-index: 10;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+.sample-banner {
+  padding: 8px 24px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  font: 13px/1.5 var(--mono);
+  color: var(--muted);
+}
+.sample-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  margin-right: 6px;
+  vertical-align: middle;
+}

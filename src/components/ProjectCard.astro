@@ -3,93 +3,243 @@ import { readFile } from 'node:fs/promises';
 import { imageMetadata } from 'astro/assets/utils';
 import type { Project } from '../lib/projects';
 
-interface Props { project: Project; priority: boolean }
+interface Props {
+  project: Project;
+  priority: boolean;
+}
 const { project, priority } = Astro.props;
 const { preview, action } = project;
 const { width, height } = await imageMetadata(await readFile('public' + preview.image), preview.image);
 ---
-<a class="frame" href={project.url} aria-label={action + ' ' + project.title} aria-describedby={'desc-' + project.id}>
-  <div class:list={['well', { cropped: preview.card, inset: preview.accent }]} data-project={project.id} style={{backgroundColor: preview.accent}}>
-    <img src={preview.card ?? preview.image} alt="" decoding="async" loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'low'} />
-    {preview.hover && <img class="interaction" src={preview.hover} alt="" loading="lazy" fetchpriority="low" />}
+
+<a
+  class="frame"
+  href={project.url}
+  aria-label={action + ' ' + project.title}
+  aria-describedby={'desc-' + project.id}
+>
+  <div
+    class:list={['well', { cropped: preview.card, inset: preview.accent }]}
+    data-project={project.id}
+    style={{ backgroundColor: preview.accent }}
+  >
+    <img
+      src={preview.card ?? preview.image}
+      alt=""
+      decoding="async"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'low'}
+    />
+    {preview.hover && (
+      <img class="interaction" src={preview.hover} alt="" loading="lazy" fetchpriority="low" />
+    )}
     <!-- The cover stays visible until playback starts. A poster would bypass its lazy loading. -->
     {preview.video && <video src={preview.video} preload="none" muted playsinline aria-hidden="true"></video>}
   </div>
   <div class="caption">
-    <div><h2>{project.title}</h2><p id={'desc-' + project.id}>{project.description}</p></div>
-    <svg class="open-arrow" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <div>
+      <h2>{project.title}</h2>
+      <p id={'desc-' + project.id}>{project.description}</p>
+    </div>
+    <svg
+      class="open-arrow"
+      viewBox="0 0 20 20"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
       <path d="M4.5 15.5 15 5M5.5 5H15v9.5" />
     </svg>
   </div>
 </a>
 
-<button class="peek" popovertarget={'preview-' + project.id} aria-label={'Preview ' + project.title} title={'Preview ' + project.title}>
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+<button
+  class="peek"
+  popovertarget={'preview-' + project.id}
+  aria-label={'Preview ' + project.title}
+  title={'Preview ' + project.title}
+>
+  <svg
+    viewBox="0 0 24 24"
+    width="16"
+    height="16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
     <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
   </svg>
 </button>
-<div class="snapshot" popover="auto" id={'preview-' + project.id} role="dialog" aria-label={project.title + ' screenshot'}>
+<div
+  class="snapshot"
+  popover="auto"
+  id={'preview-' + project.id}
+  role="dialog"
+  aria-label={project.title + ' screenshot'}
+>
   <div class="bar">
     <strong>{project.title}</strong>
     <a href={project.url}>{action} app ↗</a>
-    <button popovertarget={'preview-' + project.id} popovertargetaction="hide" aria-label="Close preview">×</button>
+    <button popovertarget={'preview-' + project.id} popovertargetaction="hide" aria-label="Close preview">
+      ×
+    </button>
   </div>
   <img src={preview.image} alt={preview.alt} width={width} height={height} loading="lazy" />
 </div>
 <style>
-  button { display:inline-flex; align-items:center; justify-content:center; border:none; cursor:pointer; }
-  .peek {
-    position:absolute; top:17px; right:17px; width:34px; height:34px; padding:0;
-    border-radius:10px; color:var(--ink); translate:0 var(--lift);
-    background:linear-gradient(160deg,light-dark(#fffef9,#494945),light-dark(#f0eee5,#343431));
-    box-shadow:inset 0 1px 1px var(--lip),0 0 0 1px light-dark(#17140921,#161614),
-      0 1.5px 0 light-dark(#c5c1b6,#22221f),0 3px 5px #0003;
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
   }
-  .peek::before { content:''; position:absolute; inset:-5px; }
+  .peek {
+    position: absolute;
+    top: 17px;
+    right: 17px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 10px;
+    color: var(--ink);
+    translate: 0 var(--lift);
+    background: linear-gradient(160deg, light-dark(#fffef9, #494945), light-dark(#f0eee5, #343431));
+    box-shadow:
+      inset 0 1px 1px var(--lip),
+      0 0 0 1px light-dark(#17140921, #161614),
+      0 1.5px 0 light-dark(#c5c1b6, #22221f),
+      0 3px 5px #0003;
+  }
+  .peek::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
   .peek:active {
-    box-shadow:inset 0 1px 3px light-dark(#443e2e44,#0007),0 0 0 1px #0002,0 1px 2px #0002;
+    box-shadow:
+      inset 0 1px 3px light-dark(#443e2e44, #0007),
+      0 0 0 1px #0002,
+      0 1px 2px #0002;
   }
   .snapshot {
-    width:min(94vw,1000px); max-height:94svh; padding:0 10px 10px;
-    background:var(--paper); color:var(--ink); border:1px solid var(--line);
-    border-radius:18px; box-shadow:0 24px 80px #0004;
+    width: min(94vw, 1000px);
+    max-height: 94svh;
+    padding: 0 10px 10px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 24px 80px #0004;
   }
-  .snapshot::backdrop { background:#10141b99; }
-  .bar { display:flex; align-items:center; gap:18px; padding-left:8px; }
-  .bar strong { margin-right:auto; font-weight:500; }
-  .bar a { font-size:14px; color:var(--accent); padding-block:12px; }
-  .bar button { width:44px; height:44px; color:inherit; background:transparent; font-size:24px; }
-  .snapshot img { display:block; width:100%; height:auto; max-height:calc(94svh - 70px); object-fit:contain; border-radius:10px; }
-  @supports not selector(:popover-open) { .peek,.snapshot { display:none; } }
-  @media (prefers-reduced-motion:no-preference) {
-    button { transition:transform var(--motion-release) var(--ease),background-color var(--motion-color); }
+  .snapshot::backdrop {
+    background: #10141b99;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-left: 8px;
+  }
+  .bar strong {
+    margin-right: auto;
+    font-weight: 500;
+  }
+  .bar a {
+    font-size: 14px;
+    color: var(--accent);
+    padding-block: 12px;
+  }
+  .bar button {
+    width: 44px;
+    height: 44px;
+    color: inherit;
+    background: transparent;
+    font-size: 24px;
+  }
+  .snapshot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(94svh - 70px);
+    object-fit: contain;
+    border-radius: 10px;
+  }
+  @supports not selector(:popover-open) {
+    .peek,
+    .snapshot {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button {
+      transition:
+        transform var(--motion-release) var(--ease),
+        background-color var(--motion-color);
+    }
     .peek {
-      transition:translate var(--lift-time) var(--ease),transform var(--motion-release) var(--ease),
-        box-shadow var(--motion-release) var(--ease),color var(--motion-color);
+      transition:
+        translate var(--lift-time) var(--ease),
+        transform var(--motion-release) var(--ease),
+        box-shadow var(--motion-release) var(--ease),
+        color var(--motion-color);
     }
-    button:active:not(:focus-visible) { transform:scale(.97); }
-    .peek:active:not(:focus-visible) { transform:translateY(1.5px) scale(.96); }
-    :global(html[data-input="pointer"]) .snapshot {
-      --travel:var(--motion-panel);
-      transform:var(--from-card,none); opacity:0; pointer-events:none;
-      transition:transform var(--travel) var(--ease),opacity var(--travel) ease,
-        display var(--travel) allow-discrete,overlay var(--travel) allow-discrete;
+    button:active:not(:focus-visible) {
+      transform: scale(0.97);
     }
-    :global(html[data-input="pointer"]) .snapshot:popover-open {
-      --travel:var(--motion-settle);
-      transform:none; opacity:1; pointer-events:auto;
+    .peek:active:not(:focus-visible) {
+      transform: translateY(1.5px) scale(0.96);
     }
-    :global(html[data-input="pointer"]) .snapshot::backdrop {
-      opacity:0; transition:opacity var(--motion-panel) ease,display var(--motion-panel) allow-discrete,overlay var(--motion-panel) allow-discrete;
+    :global(html[data-input='pointer']) .snapshot {
+      --travel: var(--motion-panel);
+      transform: var(--from-card, none);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform var(--travel) var(--ease),
+        opacity var(--travel) ease,
+        display var(--travel) allow-discrete,
+        overlay var(--travel) allow-discrete;
     }
-    :global(html[data-input="pointer"]) .snapshot:popover-open::backdrop { opacity:1; }
+    :global(html[data-input='pointer']) .snapshot:popover-open {
+      --travel: var(--motion-settle);
+      transform: none;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    :global(html[data-input='pointer']) .snapshot::backdrop {
+      opacity: 0;
+      transition:
+        opacity var(--motion-panel) ease,
+        display var(--motion-panel) allow-discrete,
+        overlay var(--motion-panel) allow-discrete;
+    }
+    :global(html[data-input='pointer']) .snapshot:popover-open::backdrop {
+      opacity: 1;
+    }
     @starting-style {
-      :global(html[data-input="pointer"]) .snapshot:popover-open { transform:var(--from-card,none); opacity:0; }
-      :global(html[data-input="pointer"]) .snapshot:popover-open::backdrop { opacity:0; }
+      :global(html[data-input='pointer']) .snapshot:popover-open {
+        transform: var(--from-card, none);
+        opacity: 0;
+      }
+      :global(html[data-input='pointer']) .snapshot:popover-open::backdrop {
+        opacity: 0;
+      }
     }
   }
-  @media (hover:hover) and (pointer:fine) {
-    .peek:hover { color:var(--accent); }
-    .bar button:hover { color:var(--accent); }
+  @media (hover: hover) and (pointer: fine) {
+    .peek:hover {
+      color: var(--accent);
+    }
+    .bar button:hover {
+      color: var(--accent);
+    }
   }
 </style>

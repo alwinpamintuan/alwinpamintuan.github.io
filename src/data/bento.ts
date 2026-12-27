@@ -1,4 +1,9 @@
-const wideRows = [[7, 5], [4, 4, 4], [5, 7], [5, 4, 3]];
+const wideRows = [
+  [7, 5],
+  [4, 4, 4],
+  [5, 7],
+  [5, 4, 3],
+];
 
 export function packBento(projectCount: number): number[] {
   if (projectCount === 0) return [12];

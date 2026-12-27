@@ -1,49 +1,87 @@
 ---
 import { skillEvidence, skillKey, type Resume } from '../lib/content';
-interface Props { content: Resume }
+interface Props {
+  content: Resume;
+}
 const { content } = Astro.props;
 const evidence = skillEvidence(content);
-const linkedSkills = [...new Set(content.expertise.flatMap((group) => group.tools.map(skillKey)))].filter((key) => evidence.has(key));
-const names = new Map(content.expertise.flatMap((group) => group.tools.map((tool) => [skillKey(tool), tool] as const)));
+const linkedSkills = [...new Set(content.expertise.flatMap((group) => group.tools.map(skillKey)))].filter(
+  (key) => evidence.has(key),
+);
+const names = new Map(
+  content.expertise.flatMap((group) => group.tools.map((tool) => [skillKey(tool), tool] as const)),
+);
 const panelId = (key: string) => `skill-proof-${linkedSkills.indexOf(key)}`;
 ---
+
 <div class="skills">
   <dl class="expertise">
-    {content.expertise.map(group => (
+    {content.expertise.map((group) => (
       <div>
         <dt>{group.area}</dt>
-        <dd>{group.tools.map((tool, i) => (
-          <>
-            {i > 0 && <span class="skill-separator" aria-hidden="true"> · </span>}
-            {evidence.has(skillKey(tool)) ? (
-              <>
-                <span class="skill-static">{tool}</span>
-                <button class="skill-trigger" type="button" hidden aria-expanded="false"
-                  aria-controls={panelId(skillKey(tool))} data-skill={tool}>{tool}</button>
-              </>
-            ) : <span>{tool}</span>}
-          </>
-        ))}</dd>
+        <dd>
+          {group.tools.map((tool, i) => (
+            <>
+              {i > 0 && (
+                <span class="skill-separator" aria-hidden="true">
+                  {' '}
+                  ·{' '}
+                </span>
+              )}
+              {evidence.has(skillKey(tool)) ? (
+                <>
+                  <span class="skill-static">{tool}</span>
+                  <button
+                    class="skill-trigger"
+                    type="button"
+                    hidden
+                    aria-expanded="false"
+                    aria-controls={panelId(skillKey(tool))}
+                    data-skill={tool}
+                  >
+                    {tool}
+                  </button>
+                </>
+              ) : (
+                <span>{tool}</span>
+              )}
+            </>
+          ))}
+        </dd>
       </div>
     ))}
   </dl>
-  {linkedSkills.length > 0 && <p class="skill-hint" hidden>Select an underlined skill to see related work or credentials.</p>}
+  {linkedSkills.length > 0 && (
+    <p class="skill-hint" hidden>
+      Select an underlined skill to see related work or credentials.
+    </p>
+  )}
   <p class="visually-hidden skill-announcement" role="status"></p>
   <div class="evidence-panels">
-    {linkedSkills.map((key) => <details class="skill-evidence" id={panelId(key)} aria-label={`Evidence for ${names.get(key)}`}>
-      <summary>Related to {names.get(key)}</summary>
-      <div class="evidence-heading" hidden>
-        <h3>Related to <span>{names.get(key)}</span></h3>
-        <button type="button" class="evidence-close">Close <span aria-hidden="true">×</span></button>
-      </div>
-      <ul>{evidence.get(key)!.map(item => (
-        <li>
-          <a class="evidence-link" href={item.href}>{item.title} <span aria-hidden="true">↗</span></a>
-          <p class="meta">{item.context}</p>
-          <p class="evidence-excerpt">{item.excerpt}</p>
-        </li>
-      ))}</ul>
-    </details>)}
+    {linkedSkills.map((key) => (
+      <details class="skill-evidence" id={panelId(key)} aria-label={`Evidence for ${names.get(key)}`}>
+        <summary>Related to {names.get(key)}</summary>
+        <div class="evidence-heading" hidden>
+          <h3>
+            Related to <span>{names.get(key)}</span>
+          </h3>
+          <button type="button" class="evidence-close">
+            Close <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <ul>
+          {evidence.get(key)!.map((item) => (
+            <li>
+              <a class="evidence-link" href={item.href}>
+                {item.title} <span aria-hidden="true">↗</span>
+              </a>
+              <p class="meta">{item.context}</p>
+              <p class="evidence-excerpt">{item.excerpt}</p>
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
   </div>
 </div>
 <script>
@@ -65,7 +103,8 @@ const panelId = (key: string) => `skill-proof-${linkedSkills.indexOf(key)}`;
     const status = root.querySelector('.skill-announcement')!;
     let active: HTMLButtonElement | undefined;
     const selectSkill = (button?: HTMLButtonElement, event?: MouseEvent) => {
-      const animate = event && event.detail > 0 && !reduced.matches && typeof container.animate === 'function';
+      const animate =
+        event && event.detail > 0 && !reduced.matches && typeof container.animate === 'function';
       // Sample an interrupted transition before cancelling it.
       const from = animate ? container.getBoundingClientRect().height : undefined;
       settle();
@@ -97,11 +136,13 @@ const panelId = (key: string) => `skill-proof-${linkedSkills.indexOf(key)}`;
       selectSkill(undefined, event);
       previous?.focus();
     };
-    buttons.forEach(button => {
+    buttons.forEach((button) => {
       button.hidden = false;
-      button.addEventListener('click', event => selectSkill(active === button ? undefined : button, event));
+      button.addEventListener('click', (event) => selectSkill(active === button ? undefined : button, event));
     });
-    root.querySelectorAll<HTMLElement>('.skill-static').forEach((label) => { label.hidden = true; });
+    root.querySelectorAll<HTMLElement>('.skill-static').forEach((label) => {
+      label.hidden = true;
+    });
     panels.forEach((panel) => {
       panel.hidden = true;
       const summary = panel.querySelector('summary');
@@ -125,7 +166,10 @@ const panelId = (key: string) => `skill-proof-${linkedSkills.indexOf(key)}`;
     const hint = root.querySelector<HTMLElement>('.skill-hint');
     if (hint) hint.hidden = false;
     root.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && active) { event.preventDefault(); dismiss(); }
+      if (event.key === 'Escape' && active) {
+        event.preventDefault();
+        dismiss();
+      }
     });
   });
 </script>

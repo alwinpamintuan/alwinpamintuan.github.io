@@ -12,11 +12,15 @@ const [binary] = globSync('ffmpeg-*/ffmpeg*', { cwd: cache });
 const ffmpeg = process.env.FFMPEG_PATH ?? (binary ? join(cache, binary) : 'ffmpeg');
 
 async function freeze(page: Page) {
-  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 500));
+  await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 500));
 }
 
-async function record(page: Page, clip: { x: number; y: number; width: number; height: number },
-  count: number, step: (frame: number) => Promise<void>) {
+async function record(
+  page: Page,
+  clip: { x: number; y: number; width: number; height: number },
+  count: number,
+  step: (frame: number) => Promise<void>,
+) {
   const frames: Buffer[] = [];
   for (let frame = 0; frame < count; frame++) {
     await step(frame);
@@ -27,11 +31,36 @@ async function record(page: Page, clip: { x: number; y: number; width: number; h
 }
 
 function encode(frames: Buffer[], path: string) {
-  execFileSync(ffmpeg, [
-    '-loglevel', 'error', '-f', 'image2pipe', '-r', '30', '-c:v', 'mjpeg', '-i', 'pipe:0',
-    '-vf', 'scale=min(1680\\,iw):-2', '-pix_fmt', 'yuv420p', '-c:v', 'libvpx',
-    '-crf', '14', '-b:v', '1000k', '-cpu-used', '3', '-y', path,
-  ], { input: Buffer.concat(frames) });
+  execFileSync(
+    ffmpeg,
+    [
+      '-loglevel',
+      'error',
+      '-f',
+      'image2pipe',
+      '-r',
+      '30',
+      '-c:v',
+      'mjpeg',
+      '-i',
+      'pipe:0',
+      '-vf',
+      'scale=min(1680\\,iw):-2',
+      '-pix_fmt',
+      'yuv420p',
+      '-c:v',
+      'libvpx',
+      '-crf',
+      '14',
+      '-b:v',
+      '1000k',
+      '-cpu-used',
+      '3',
+      '-y',
+      path,
+    ],
+    { input: Buffer.concat(frames) },
+  );
 }
 
 async function workstation(page: Page) {
@@ -49,7 +78,7 @@ async function workstation(page: Page) {
   const card = await page.screenshot({ clip });
   await keyboard.dispatchEvent('click');
   const keys = 'QAZWSXEDCRFVTGBYHNUJMIKOLP';
-  const frames = await record(page, clip, 86, async frame => {
+  const frames = await record(page, clip, 86, async (frame) => {
     const index = (frame - 17) / 2;
     if (keys[index]) await page.keyboard.press('Key' + keys[index]);
     if (frame === 71) await page.keyboard.down('Space');
@@ -97,10 +126,10 @@ async function perable(page: Page) {
   await page.clock.runFor(100);
   const clip = { x: 0, y: 0, ...page.viewportSize()! };
   const card = await page.screenshot({ clip });
-  const end = await page.locator('#why').evaluate(el => el.getBoundingClientRect().bottom - innerHeight);
-  const frames = await record(page, clip, 96, async frame => {
-    const progress = (1 - Math.cos(Math.PI * frame / 95)) / 2;
-    await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), end * progress);
+  const end = await page.locator('#why').evaluate((el) => el.getBoundingClientRect().bottom - innerHeight);
+  const frames = await record(page, clip, 96, async (frame) => {
+    const progress = (1 - Math.cos((Math.PI * frame) / 95)) / 2;
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), end * progress);
   });
   return { image, card, hover: await page.screenshot({ clip }), frames };
 }
@@ -114,7 +143,9 @@ try {
     if (selected && id !== selected) continue;
     const { url, preview } = parse(await readFile(`src/content/projects/${id}.yml`, 'utf8'));
     const page = await browser.newPage({
-      viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference', colorScheme: 'light',
+      viewport: { width: 1280, height: 800 },
+      reducedMotion: 'no-preference',
+      colorScheme: 'light',
       ...(id === 'perable' && { locale: 'en-PH', timezoneId: 'Asia/Manila' }),
     });
     await page.clock.install();
@@ -127,7 +158,9 @@ try {
     for (const [key, png] of Object.entries(screenshots)) {
       const path = preview[key];
       if (!/^\/previews\/[\w-]+\.webp$/.test(path)) throw new Error(`Invalid ${id} preview.${key}`);
-      await sharp(png).webp({ quality: 90 }).toFile('public' + path);
+      await sharp(png)
+        .webp({ quality: 90 })
+        .toFile('public' + path);
       console.log('Captured ' + path);
     }
     await page.close();
