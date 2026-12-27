@@ -24,6 +24,16 @@ for (const [file, directory] of [
   ['tests/fixtures/resume.yml', 'work/fixture-site'],
   ['work/fixtures/visibility.yml', 'work/visibility-site'],
 ]) {
-  run(['node_modules/astro/bin/astro.mjs', 'build', '--outDir', directory!], file!);
+  run(
+    [
+      'node_modules/astro/bin/astro.mjs',
+      'build',
+      '--config',
+      'tests/fixtures/astro.config.mjs',
+      '--outDir',
+      directory!,
+    ],
+    file!,
+  );
   run(['--import', 'tsx', 'scripts/export.ts', `--dist-dir=${directory}`], file!);
 }

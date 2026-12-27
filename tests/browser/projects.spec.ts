@@ -129,18 +129,6 @@ test('theme follows the system until selected and persists after reload', async 
   await expect.poll(background).toBe(light);
 });
 
-test('legacy theme preference survives migration and another reload', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('project-index:theme', 'light'));
-  await page.reload();
-  const toggle = page.getByRole('switch', { name: 'Dark mode' });
-  await expect(toggle).not.toBeChecked();
-  await page.evaluate(() => localStorage.removeItem('project-index:theme'));
-  await page.reload();
-  await expect(toggle).not.toBeChecked();
-});
-
 test('projects and contacts remain available without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: 'light' });
   try {

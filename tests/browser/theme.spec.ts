@@ -27,16 +27,18 @@ test('system changes apply until a keyboard choice persists across routes and re
 });
 
 // Prevent returning visitors losing a preference stored before the shared theme key.
-test('legacy preference migrates and remains after the legacy key is removed', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/resume/');
-  await page.evaluate(() => localStorage.setItem('project-index:theme', 'light'));
-  await page.reload();
-  await expect(page.getByRole('switch', { name: 'Dark mode' })).not.toBeChecked();
-  await page.evaluate(() => localStorage.removeItem('project-index:theme'));
-  await page.reload();
-  await expect(page.getByRole('switch', { name: 'Dark mode' })).not.toBeChecked();
-});
+for (const path of ['/', '/resume/']) {
+  test(`legacy theme preference persists on ${path} after migration`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto(path);
+    await page.evaluate(() => localStorage.setItem('project-index:theme', 'light'));
+    await page.reload();
+    await expect(page.getByRole('switch', { name: 'Dark mode' })).not.toBeChecked();
+    await page.evaluate(() => localStorage.removeItem('project-index:theme'));
+    await page.reload();
+    await expect(page.getByRole('switch', { name: 'Dark mode' })).not.toBeChecked();
+  });
+}
 
 // Prevent a script failure leaving the static résumé stuck in the wrong system theme.
 test('system appearance still changes without JavaScript', async ({ browser }) => {
