@@ -14,6 +14,8 @@ npm run dev
 
 Open the dev server at `/` for Projects and `/resume/` for the résumé. To test PDF and Word downloads, [build and preview the site](#build-and-test).
 
+Run `npm run format` to format source files and `npm run format:check` to run the same check as CI. Both commands leave YAML, public assets and generated files alone.
+
 ## Add a project
 
 1. Save a screenshot under `public/previews/`.
@@ -63,7 +65,9 @@ npm run preview
 
 The build runs Astro and TypeScript checks, validates YAML, generates HTML and exports PDF and Word files to `dist/resume/downloads/`. Both formats are public. The document route at `/resume/resume/` remains available for the exporter and old bookmarks. The primary download links directly to the PDF.
 
-Playwright uses port `4322` and builds test fixtures under `work/`. Run `npm run test:integration` for the cross-page journey alone.
+Playwright uses port `4322` and builds test fixtures under `work/`. A [test-only Astro configuration](tests/fixtures/astro.config.mjs) supplies eleven projects to exercise both grid breakpoints. Run `npm run test:integration` for the cross-page journey alone.
+
+The npm overrides for SVGO pin patched selector dependencies while its declared ranges exclude those versions. Recheck the overrides when updating Astro or SVGO. Run `npm ci`, `npm audit` and the build and test commands above before removing them.
 
 `npm run audit` checks Projects, the résumé and visible showcases with mobile Lighthouse and enforces a 30 KiB compressed JavaScript budget. Run `npm run audit -- --live` after deployment to check the same pages on GitHub Pages. Both commands save HTML and JSON reports under `work/audits/`.
 

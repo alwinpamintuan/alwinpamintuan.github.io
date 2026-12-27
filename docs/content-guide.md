@@ -188,7 +188,7 @@ Use `destination` for an app owned by a separate repository or service. Use at m
 
 | Goal | What to change |
 | --- | --- |
-| Hide a category from the résumé page | Set `visible: false` for that category in `sections`. Individual showcase URLs remain available. |
+| Hide a category from the résumé page | Set `visible: false` for that category in `sections`. Individual showcases remain available and link back to the top of the résumé. |
 | Hide one project and remove its showcase URL | Remove its ID from any export profiles that reference it, then set `visible: false` on its `work` entry. |
 | Remove a project permanently | Remove its export references and delete its `work` entry. Check other references before removing an image. |
 
@@ -282,7 +282,7 @@ Write regression tests against built pages and generated documents. Use the YAML
 | `education` | Institution, qualification, year, and optional honors and highlights. |
 | `exports` | Required default profile ID and nonempty profile list. |
 
-Optional collections default to empty lists. [Zod schema and document model](../src/lib/content.ts)
+Optional collections default to empty lists. The [schema](../src/lib/content.ts) rejects unknown keys, including misspelled visibility and document settings. The [document model](../src/lib/resume-document.ts) controls print and Word output. [Skill evidence](../src/lib/skill-evidence.ts) connects visible entries to skills.
 
 ### Add a content field
 
@@ -339,6 +339,7 @@ Pages serves static assets. Use a separate service for APIs, databases, and serv
 | Chromium is missing | Run `npx playwright install chromium` as the account that runs the build. On Linux, add `--with-deps` if system libraries are missing. |
 | Downloads are missing in development | Run `npm run build` and then `npm run preview`. |
 | The exporter cannot find the document view | Run `npm run build`, or run `npm run build:site` before `npm run export`. Check that the build and YAML match. |
+| The exporter reports that content changed | Run `npm run build` to regenerate both formats from the current résumé. A standalone export checks the built page against the parsed YAML and keeps the previous downloads if they differ. |
 | Screenshot validation fails | Check the file under `public/resume/images/` and the `/images/` path in YAML. |
 | Work is missing | Check the entry's visibility and placement, and whether its homepage section is enabled. |
 | The browser test server cannot start | Free port `4322` and run `npm run build` before testing. |
