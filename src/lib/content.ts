@@ -11,32 +11,32 @@ const date = text.regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM');
 const sections = ['experience', 'selected', 'other', 'expertise', 'certifications', 'principles', 'education'] as const;
 const asset = text.refine((value) => /^\/(?!\/)[a-zA-Z0-9_./-]+$/.test(value) && !value.includes('..'), 'Use a local /images/file path');
 
-export const contentSchema = z.object({
+export const contentSchema = z.strictObject({
   sample: z.boolean(),
-  profile: z.object({ name: text, title: text, summary: text, introLocation: text.optional(), location: text.optional(), email: z.email(),
-    document: z.object({ title: text.optional(), summary: z.union([text, z.literal(false)]).optional() }).optional(),
-    links: z.array(z.object({ label: text, url: webUrl, includeInDocuments: z.boolean().optional() })).default([]),
+  profile: z.strictObject({ name: text, title: text, summary: text, introLocation: text.optional(), location: text.optional(), email: z.email(),
+    document: z.strictObject({ title: text.optional(), summary: z.union([text, z.literal(false)]).optional() }).optional(),
+    links: z.array(z.strictObject({ label: text, url: webUrl, includeInDocuments: z.boolean().optional() })).default([]),
     documentName: text.regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/, 'Use letters, numbers, underscores, and hyphens without an extension') }),
-  sections: z.array(z.object({ id: z.enum(sections), label: text, visible: z.boolean().default(true) })),
-  impact: z.array(z.object({ id, value: text, label: text, context: text })).default([]),
-  experience: z.array(z.object({ id, company: text, location: text.optional(),
-    roles: z.array(z.object({ title: text, start: date, end: z.union([date, z.literal('Present')]),
-      scope: text.optional(), highlights: z.array(z.object({ id, text, skills: z.array(text).default([]) })).default([]) })).min(1)
+  sections: z.array(z.strictObject({ id: z.enum(sections), label: text, visible: z.boolean().default(true) })),
+  impact: z.array(z.strictObject({ id, value: text, label: text, context: text })).default([]),
+  experience: z.array(z.strictObject({ id, company: text, location: text.optional(),
+    roles: z.array(z.strictObject({ title: text, start: date, end: z.union([date, z.literal('Present')]),
+      scope: text.optional(), highlights: z.array(z.strictObject({ id, text, skills: z.array(text).default([]) })).default([]) })).min(1)
   })).default([]),
-  work: z.array(z.object({ id, title: text, summary: text, placement: z.enum(['selected', 'other']),
+  work: z.array(z.strictObject({ id, title: text, summary: text, placement: z.enum(['selected', 'other']),
     visible: z.boolean().default(true), type: text, year: text, technologies: z.array(text).default([]),
     slug: id.optional(), destination: webUrl.optional(), source: webUrl.optional(), demo: webUrl.optional(),
-    details: z.object({ problem: text, contribution: text, tradeoff: text, outcome: text,
-      screenshot: z.object({ src: asset, alt: text }).optional(),
-      pipeline: z.object({ label: text, nodes: z.array(text).length(3), caption: text }).optional()
+    details: z.strictObject({ problem: text, contribution: text, tradeoff: text, outcome: text,
+      screenshot: z.strictObject({ src: asset, alt: text }).optional(),
+      pipeline: z.strictObject({ label: text, nodes: z.array(text).length(3), caption: text }).optional()
     }).optional()
   })).default([]),
-  expertise: z.array(z.object({ area: text, tools: z.array(text).min(1) })).default([]),
-  certifications: z.array(z.object({ name: text, issuer: text, issued: date.optional(),
+  expertise: z.array(z.strictObject({ area: text, tools: z.array(text).min(1) })).default([]),
+  certifications: z.array(z.strictObject({ name: text, issuer: text, issued: date.optional(),
     skills: z.array(text).default([]), expires: date.optional(), credentialUrl: webUrl.optional(), includeInDocuments: z.boolean().optional() })).default([]),
-  principles: z.array(z.object({ title: text, description: text })).default([]),
-  education: z.array(z.object({ institution: text, qualification: text, year: text, honors: text.optional(), highlights: z.array(text).default([]) })).default([]),
-  exports: z.object({ default: id, profiles: z.array(z.object({ id, label: text,
+  principles: z.array(z.strictObject({ title: text, description: text })).default([]),
+  education: z.array(z.strictObject({ institution: text, qualification: text, year: text, honors: text.optional(), highlights: z.array(text).default([]) })).default([]),
+  exports: z.strictObject({ default: id, profiles: z.array(z.strictObject({ id, label: text,
     highlightIds: z.array(id), workIds: z.array(id) })).min(1) })
 }).superRefine((data, ctx) => {
   const add = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });

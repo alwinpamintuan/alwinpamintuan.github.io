@@ -9,6 +9,10 @@ import type { Resume } from '../../src/lib/content.ts';
 
 // Prevent publishing dangerous destinations, ambiguous navigation, or incomplete exports.
 const cases: { name: string; field: string; edit: (data: Resume) => void }[] = [
+  { name: 'misspelled work visibility', field: 'visble', edit: (d) => { Object.assign(d.work[2]!, { visble: false }); } },
+  { name: 'misspelled section visibility', field: 'visble', edit: (d) => { Object.assign(d.sections[0]!, { visble: false }); } },
+  { name: 'misspelled link inclusion', field: 'includeInDocument', edit: (d) => { Object.assign(d.profile.links[0]!, { includeInDocument: false }); } },
+  { name: 'misspelled credential inclusion', field: 'includeInDocument', edit: (d) => { Object.assign(d.certifications[0]!, { includeInDocument: false }); } },
   { name: 'unsafe profile link', field: 'profile.links.0.url', edit: (d) => { d.profile.links[0]!.url = 'javascript:alert(1)'; } },
   { name: 'unsafe credential link', field: 'certifications.0.credentialUrl', edit: (d) => { d.certifications[0]!.credentialUrl = 'javascript:alert(1)'; } },
   { name: 'export path traversal', field: 'profile.documentName', edit: (d) => { d.profile.documentName = '../resume'; } },
