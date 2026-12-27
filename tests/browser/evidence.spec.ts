@@ -6,6 +6,21 @@ let server: Awaited<ReturnType<typeof serveDist>>;
 test.beforeAll(async () => { server = await serveDist(0, 'work/fixture-site'); });
 test.afterAll(async () => { await server.close(); });
 
+test('retained showcases link back to an available résumé destination', async ({ page }) => {
+  const hidden = await serveDist(0, 'work/visibility-site');
+  try {
+    for (const site of [server, hidden]) {
+      await page.goto(site.url + '/reliable-ingestion/');
+      const back = page.locator('.showcase-intro').getByRole('link', { name: /Back to/ });
+      await expect(back).toHaveAttribute('href', site === hidden ? '/resume/' : '/resume/#selected');
+      await back.click();
+      await expect(page.locator(site === hidden ? '#intro-title' : '#selected-title')).toBeVisible();
+    }
+  } finally {
+    await hidden.close();
+  }
+});
+
 // Prevent credentials losing their readable information or native verification links.
 test('fixture credentials remain readable and linked on screen and in the document', async ({ page }) => {
   for (const width of [375, 1440]) {
