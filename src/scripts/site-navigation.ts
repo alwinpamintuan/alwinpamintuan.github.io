@@ -30,7 +30,7 @@ let requestedOpen = menu?.open ?? false;
 const finishMenu = (): void => {
   menuAnimation?.cancel();
   menuAnimation = undefined;
-  if (menu) { menu.open = requestedOpen; delete menu.dataset.motionState; }
+  if (menu) menu.open = requestedOpen;
   if (navigation) navigation.inert = false;
 };
 
@@ -49,7 +49,6 @@ const setMenu = (open: boolean, animate = false): void => {
   }
   menu.open = true;
   navigation.inert = !open;
-  menu.dataset.motionState = open ? 'opening' : 'closing';
   const trigger = menu.querySelector('summary')?.getBoundingClientRect();
   if (trigger) navigation.style.transformOrigin = (trigger.left + trigger.width / 2 - navigation.getBoundingClientRect().left) + 'px 0px';
   const tokens = getComputedStyle(root);

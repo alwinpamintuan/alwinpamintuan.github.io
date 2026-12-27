@@ -10,7 +10,7 @@ const contacts = [...profiles, { label: 'Email', url: 'mailto:' + email }];
 <footer class="site-footer">
   <nav class="contact-grid" aria-label="Contact and profiles">
     {contacts.map((contact) => (
-      <a class="contact-tile" href={contact.url} aria-label={contact.label} data-contact={contact.label.toLowerCase()}>
+      <a class="contact-tile" href={contact.url} aria-label={contact.label}>
         <span class="contact-label"><span class="contact-name">
           {contact.label === 'GitHub' && <svg class="social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7M15 22v-3.5c0-1 .1-1.6-.5-2.2 3.3-.4 6.5-1.6 6.5-7a5.5 5.5 0 0 0-1.5-3.8 5.1 5.1 0 0 0-.1-3.8s-1.3-.4-4.2 1.5a14.3 14.3 0 0 0-7.4 0C4.9 1.3 3.6 1.7 3.6 1.7a5.1 5.1 0 0 0-.1 3.8A5.5 5.5 0 0 0 2 9.3c0 5.4 3.2 6.6 6.5 7-.6.6-.5 1.3-.5 2.2V22" /></svg>}
           {contact.label === 'LinkedIn' && (
