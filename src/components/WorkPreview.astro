@@ -1,0 +1,27 @@
+---
+import type { Work } from '../lib/content';
+import { sitePath } from '../lib/urls';
+import Pipeline from './Pipeline.astro';
+
+interface Props {
+  details: Work['details'];
+  showcase?: boolean;
+}
+const { details, showcase = false } = Astro.props;
+const { screenshot, pipeline } = details ?? {};
+---
+
+{screenshot && (
+  <figure class="project-screenshot">
+    <img
+      src={sitePath(screenshot.src)}
+      alt={screenshot.alt}
+      width="1000"
+      height="580"
+      loading="lazy"
+      decoding={showcase ? undefined : 'async'}
+    />
+    {showcase && <figcaption>{screenshot.alt}</figcaption>}
+  </figure>
+)}
+{pipeline && (showcase || !screenshot) && <Pipeline pipeline={pipeline} />}

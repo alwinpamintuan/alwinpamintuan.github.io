@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { sitePath } from '../../lib/urls';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/resume.css';
-import Pipeline from '../../components/Pipeline.astro';
+import WorkPreview from '../../components/WorkPreview.astro';
 import { loadContent, publishedShowcases, sectionVisible, type Showcase } from '../../lib/content';
 export const getStaticPaths = (() =>
   publishedShowcases(loadContent()).map((work) => ({
@@ -57,19 +57,7 @@ const caseSections = [
         </div>
       )}
     </div>
-    {details.screenshot && (
-      <figure class="project-screenshot">
-        <img
-          src={sitePath(details.screenshot.src)}
-          alt={details.screenshot.alt}
-          width="1000"
-          height="580"
-          loading="lazy"
-        />
-        <figcaption>{details.screenshot.alt}</figcaption>
-      </figure>
-    )}
-    {details.pipeline && <Pipeline pipeline={details.pipeline} />}
+    <WorkPreview details={details} showcase />
     <div class="case-sections">
       {caseSections.map((item) => (
         <section class="resume-section" id={item.id}>

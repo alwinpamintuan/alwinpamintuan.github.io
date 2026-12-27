@@ -1,0 +1,35 @@
+---
+import { displayDate, type Resume } from '../lib/content';
+
+interface Props {
+  job: Resume['experience'][number];
+}
+const { job } = Astro.props;
+---
+
+<article class="experience" id={job.id}>
+  <div class="company-heading">
+    <h3>{job.company}</h3>
+    {job.location && <span class="meta">{job.location}</span>}
+  </div>
+  <div class="roles">
+    {job.roles.map((role) => (
+      <div class="role" data-current={role.end === 'Present' || undefined}>
+        <div class="role-heading">
+          <h4>{role.title}</h4>
+          <span class="meta">
+            {displayDate(role.start)} — {displayDate(role.end)}
+          </span>
+        </div>
+        {role.scope && <p>{role.scope}</p>}
+        {role.highlights.length > 0 && (
+          <ul>
+            {role.highlights.map((highlight) => (
+              <li id={highlight.id}>{highlight.text}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ))}
+  </div>
+</article>
