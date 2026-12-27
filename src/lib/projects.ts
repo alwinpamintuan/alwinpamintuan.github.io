@@ -18,7 +18,7 @@ const project = z.strictObject({
   title: text,
   description: text,
   url: z.url({ protocol: /^https$/ }),
-  action: z.enum(['Open', 'Explore']).default('Open'),
+  action: z.enum(['Open', 'Explore', 'Try']).default('Open'),
   order: z.number().default(100),
   visible: z.boolean().default(true),
   preview: z.strictObject({

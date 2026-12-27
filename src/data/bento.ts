@@ -8,6 +8,7 @@ const wideRows = [
 export function packBento(projectCount: number): number[] {
   if (projectCount === 0) return [12];
   if (projectCount === 2) return [4, 4, 4];
+  if (projectCount === 4) return [4, 8, 6, 3, 3];
 
   const spans = [4, 8];
   const cardCount = projectCount + 1; // Introduction and projects only.

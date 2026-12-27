@@ -86,7 +86,7 @@ const { width, height } = await imageMetadata(await readFile('public' + preview.
 >
   <div class="bar">
     <strong>{project.title}</strong>
-    <a href={project.url}>{action} app ↗</a>
+    <a href={project.url}>{action === 'Try' ? 'Try demo' : action + ' app'} ↗</a>
     <button popovertarget={'preview-' + project.id} popovertargetaction="hide" aria-label="Close preview">
       ×
     </button>

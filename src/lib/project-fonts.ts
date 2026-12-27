@@ -16,7 +16,8 @@ async function face(family: 'inter' | 'ibm-plex-mono', weight: number, text: str
 
 export async function projectFonts(headings: string[], copy: string[]) {
   // The full site fonts remain available for glyphs outside the static content.
-  const text = copy.join(' ') + ' Skip to content View résumé Back to top Email Open Explore app ↗ ×';
+  const text =
+    copy.join(' ') + ' Skip to content View résumé Back to top Email Open Explore app Try demo ↗ ×';
   const faces = await Promise.all([
     face('inter', 400, text),
     face('inter', 500, text),

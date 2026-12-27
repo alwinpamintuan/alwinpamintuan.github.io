@@ -19,11 +19,11 @@ async function record(
   page: Page,
   clip: { x: number; y: number; width: number; height: number },
   count: number,
-  step: (frame: number) => Promise<void>,
+  step?: (frame: number) => Promise<void>,
 ) {
   const frames: Buffer[] = [];
   for (let frame = 0; frame < count; frame++) {
-    await step(frame);
+    await step?.(frame);
     await page.clock.runFor(32);
     frames.push(await page.screenshot({ type: 'jpeg', quality: 94, clip }));
   }
@@ -134,7 +134,39 @@ async function perable(page: Page) {
   return { image, card, hover: await page.screenshot({ clip }), frames };
 }
 
-const captures = { io: workstation, raffler: raffle, perable };
+async function qrSnip(page: Page) {
+  const sample = page.locator('#sample');
+  const result = sample.locator('.has-result');
+  await result.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await freeze(page);
+  const image = await page.screenshot({ animations: 'disabled' });
+
+  // Leave enough background above and below the result for both tall and wide cards.
+  await page.setViewportSize({ width: 1280, height: 1024 });
+  await page.addStyleTag({ content: '#sample { width: 704px; height: 928px; border-radius: 0; }' });
+  // Make the selected code legible at thumbnail size while keeping the result beside it.
+  await sample.locator('.qr-snip-app').evaluate((el) => {
+    el.style.setProperty('--size', '232px');
+    el.style.setProperty('--gap', '22px');
+    el.style.setProperty('--result-width', '390px');
+  });
+  await sample.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const clip = await sample.boundingBox();
+  if (!clip) throw new Error('Missing QR Snip demo');
+  const replay = page.locator('#replay');
+  await replay.dispatchEvent('click');
+  // The cover shows the end of the drag, just before the result appears.
+  await page.clock.runFor(1550);
+  const card = await page.screenshot({ clip, animations: 'disabled' });
+  await replay.dispatchEvent('click');
+  await page.clock.runFor(300);
+  const frames = await record(page, clip, 76);
+  await result.waitFor();
+  return { image, card, hover: await page.screenshot({ clip, animations: 'disabled' }), frames };
+}
+
+const captures = { io: workstation, raffler: raffle, perable, 'qr-snip': qrSnip };
 const selected = process.argv[2];
 if (selected && !Object.hasOwn(captures, selected)) throw new Error('Unknown project: ' + selected);
 const browser = await chromium.launch();

@@ -34,7 +34,7 @@ const fonts = await projectFonts(
     <style is:inline set:html={fonts} />
   </Fragment>
   <main id="main" tabindex="-1">
-    <div class="bench">
+    <div class:list={['bench', { 'four-projects': projects.length === 4 }]}>
       <section class="introduction" style={{ '--span': spans[0] }}>
         <h1>{home.heading}</h1>
         <p>{home.intro}</p>

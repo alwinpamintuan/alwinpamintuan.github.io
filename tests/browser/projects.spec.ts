@@ -169,6 +169,35 @@ for (const colorScheme of ['light', 'dark'] as const)
     }
   });
 
+test('four projects give the first two previews more space across breakpoints', async ({ page }) => {
+  test.skip(cards.length !== 4, 'Requires the four-project layout');
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [375, 680, 681, 900, 901, 1200, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [first, second, third, fourth] = await page
+      .locator('.well')
+      .evaluateAll((wells) => wells.map((well) => well.getBoundingClientRect().toJSON()));
+    if (width <= 680) {
+      expect(Math.min(first.height, second.height)).toBeGreaterThan(Math.max(third.height, fourth.height));
+      expect(third.bottom).toBeLessThan(fourth.top);
+      continue;
+    }
+    expect(third.top).toBe(fourth.top);
+    expect(third.width).toBeCloseTo(fourth.width, 0);
+    expect(first.bottom).toBeLessThan(second.top);
+    expect(second.width).toBeGreaterThan(third.width);
+    if (width > 900) {
+      expect(first.width).toBeGreaterThan(second.width);
+      expect(second.top).toBe(third.top);
+      expect(second.bottom).toBeCloseTo(third.bottom, 0);
+      expect(third.bottom).toBeCloseTo(fourth.bottom, 0);
+    } else {
+      expect(second.bottom).toBeLessThan(third.top);
+    }
+  }
+});
+
 for (const [width, height] of [
   [1280, 720],
   [1366, 768],
@@ -339,7 +368,7 @@ test('project screenshots open independently and return keyboard focus', async (
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('link')).toHaveAttribute('href', url);
-    await expect(dialog.getByRole('link')).toContainText(action + ' app');
+    await expect(dialog.getByRole('link')).toContainText(action === 'Try' ? 'Try demo' : action + ' app');
     await expect
       .poll(() => dialog.locator('img').evaluate((img) => (img as HTMLImageElement).naturalWidth))
       .toBeGreaterThan(0);

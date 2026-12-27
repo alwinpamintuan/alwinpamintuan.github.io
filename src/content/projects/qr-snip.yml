@@ -1,0 +1,11 @@
+title: QR Snip
+description: Scan QR codes on your screen.
+url: https://alwinpamintuan.github.io/qr-snip/
+action: Try
+order: 4
+preview:
+  image: /previews/qr-snip.webp
+  alt: QR Snip showing the example.com link beside a selected QR code, with options to copy or open it.
+  card: /previews/qr-snip-card.webp
+  hover: /previews/qr-snip-hover.webp
+  video: /previews/qr-snip.webm
