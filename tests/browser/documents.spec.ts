@@ -1,10 +1,37 @@
 import { test, expect } from '@playwright/test';
+import { spawnSync } from 'node:child_process';
+import { cp, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { stringify } from 'yaml';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import JSZip from 'jszip';
 import { serveDist } from '../../scripts/server.ts';
 import { readContent } from '../support/content.ts';
 
 const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+test('stale exports preserve both files for default and alternate profiles', async ({}, testInfo) => {
+  const site = testInfo.outputPath('site');
+  await cp('work/fixture-site', site, { recursive: true });
+  const data = readContent('tests/fixtures/resume.yml');
+  data.profile.name = 'Changed after build';
+  const input = testInfo.outputPath('revision.yml');
+  await writeFile(input, stringify(data));
+  for (const profile of data.exports.profiles) {
+    const suffix = profile.id === data.exports.default ? '' : '-' + profile.id;
+    const base = join('resume', 'downloads', data.profile.documentName + suffix);
+    const result = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/export.ts', '--dist-dir=' + site, '--profile=' + profile.id], {
+      env: { ...process.env, PORTFOLIO_CONTENT_FILE: input }, encoding: 'utf8', timeout: 15000,
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.stderr).toContain('Rebuild the site before exporting: content changed');
+    expect(result.status).toBe(1);
+    for (const ext of ['.pdf', '.docx']) {
+      const previous = await readFile(join('work/fixture-site', base + ext));
+      expect((await readFile(join(site, base + ext))).equals(previous)).toBe(true);
+    }
+  }
+});
 const monthYear = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const dateLabel = (value: string) => value === 'Present' ? value : monthYear.format(new Date(`${value}-01`));
 

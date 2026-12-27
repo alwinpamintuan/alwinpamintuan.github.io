@@ -2,6 +2,7 @@ import { resolve, join, sep } from 'node:path';
 import { mkdir, writeFile, rm, rename } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, ExternalHyperlink } from 'docx';
+import { contentRevision } from '../src/lib/content-revision.ts';
 import { loadContent, resumeBlocks, resumeDocumentIdentity } from '../src/lib/content.ts';
 import { serveDist } from './server.ts';
 
@@ -27,6 +28,10 @@ try {
   for (const profile of profiles) {
     const response = await page.goto(`${server.url}/resume/`);
     if (!response?.ok()) throw new Error('Build the site before exporting: /resume/ was not found.');
+
+    if (await page.locator('main').getAttribute('data-content-revision') !== contentRevision(data)) {
+      throw new Error('Rebuild the site before exporting: content changed since the last build.');
+    }
 
     const isDefault = profile.id === data.exports.default;
     const article = page.locator('.resume-document');
