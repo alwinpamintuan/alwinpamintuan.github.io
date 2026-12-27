@@ -30,9 +30,9 @@ preview:
   alt: Describe the screenshot
 ```
 
-The grid discovers files automatically. Smaller order values come first. The default is 100 and ties use the filename. Set `visible: false` to hide a project. The first two projects share the initial desktop area with the introduction and résumé. Additional rows scroll naturally.
+The grid discovers files automatically. Smaller order values come first. The default is 100 and ties use the filename. Set `visible: false` to hide a project. The résumé link sits below the grid and uses the same layout as the link back to Projects.
 
-The card opens the app. Its **Preview** button shows the screenshot in a native popover. The build reads the image dimensions so the popover can reserve space before the screenshot loads.
+The card opens the app. Use `action: Explore` for a product site like Perable to show **Explore app** instead of the default **Open app**. Its **Preview** button shows the screenshot in a native popover. The build reads the image dimensions so the popover can reserve space before the screenshot loads.
 
 By default the card and popover share `preview.image`. Set `preview.card` to a separate crop for the grid and `preview.hover` to a matching screenshot of the app in use. An optional `preview.accent` such as `"#141e38"` keeps the crop centered on a colored backdrop instead of filling the card.
 
@@ -40,7 +40,7 @@ Set `preview.video` to a silent WebM clip to play a demo once per pointer hover.
 
 ### Refresh the project previews
 
-Run `npm run capture:previews` after deploying changes to I/O or Raffler. The [capture script](scripts/capture-previews.ts) opens each public URL in a fresh Playwright session, tests keys in I/O and draws a winner from Raffler’s built-in sample names. The winner can change between runs. It uses Playwright’s FFmpeg to encode the clips. Set `FFMPEG_PATH` to use another installation. Review the WebP and WebM files in `public/previews/` before committing them. Builds and visitors use those local files and never run the capture script.
+Run `npm run capture:previews` to refresh all demos or `npm run capture:previews -- perable` to refresh one project by filename stem. The [capture script](scripts/capture-previews.ts) opens each public URL in a fresh Playwright session, tests keys in I/O, draws a winner from Raffler’s sample names and scrolls through Perable’s introduction with the Philippine locale. The winner can change between runs. It uses Playwright’s FFmpeg to encode the clips. Set `FFMPEG_PATH` to use another installation. Review the WebP and WebM files in `public/previews/` before committing them. Builds and visitors use those local files and never run the capture script.
 
 To automate another project, add a capture function and register its YAML filename stem in the script. Projects with manually supplied screenshots need no script changes.
 

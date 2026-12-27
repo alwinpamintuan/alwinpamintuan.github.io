@@ -86,12 +86,36 @@ async function raffle(page: Page) {
   return { image, card, hover: await page.screenshot({ clip }), frames };
 }
 
+async function perable(page: Page) {
+  await page.locator('.story.moving').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await freeze(page);
+  await page.clock.runFor(200);
+  const image = await page.screenshot();
+  // Keep the phone and headline clear of the portfolio's own controls.
+  await page.addStyleTag({ content: 'header { visibility:hidden } .hero .actions { display:none }' });
+  await page.clock.runFor(100);
+  const clip = { x: 0, y: 0, ...page.viewportSize()! };
+  const card = await page.screenshot({ clip });
+  const end = await page.locator('#why').evaluate(el => el.getBoundingClientRect().bottom - innerHeight);
+  const frames = await record(page, clip, 96, async frame => {
+    const progress = (1 - Math.cos(Math.PI * frame / 95)) / 2;
+    await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), end * progress);
+  });
+  return { image, card, hover: await page.screenshot({ clip }), frames };
+}
+
+const captures = { io: workstation, raffler: raffle, perable };
+const selected = process.argv[2];
+if (selected && !Object.hasOwn(captures, selected)) throw new Error('Unknown project: ' + selected);
 const browser = await chromium.launch();
 try {
-  for (const [id, capture] of Object.entries({ io: workstation, raffler: raffle })) {
+  for (const [id, capture] of Object.entries(captures)) {
+    if (selected && id !== selected) continue;
     const { url, preview } = parse(await readFile(`src/content/projects/${id}.yml`, 'utf8'));
     const page = await browser.newPage({
       viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference', colorScheme: 'light',
+      ...(id === 'perable' && { locale: 'en-PH', timezoneId: 'Asia/Manila' }),
     });
     await page.clock.install();
     const response = await page.goto(url);

@@ -1,0 +1,12 @@
+title: Perable
+description: Track spending and split bills offline on Android.
+url: https://alwinpamintuan.github.io/perable/
+action: Explore
+order: 1
+preview:
+  image: /previews/perable.webp
+  alt: Perable’s Android overview showing net worth, income, spending and an upcoming bill beside a lunch receipt.
+  card: /previews/perable-card.webp
+  hover: /previews/perable-hover.webp
+  video: /previews/perable.webm
+  accent: "#070708"

@@ -1,53 +1,38 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import ResumePreview from '../components/ResumePreview.astro';
+import SiteBridge from '../components/SiteBridge.astro';
 import { loadContent } from '../lib/content';
 import { home } from '../data/home';
 import { projects } from '../data/projects';
 import { packBento } from '../data/bento';
-import '@fontsource/ibm-plex-mono/latin-500.css';
 import { headingFonts } from '../lib/heading-fonts';
 import '../styles/projects.css';
 
-const lines = home.heading.split('\n');
 const content = loadContent();
 const spans = packBento(projects.length);
 ---
 <Layout content={content} title="Projects" description={home.intro}>
-  <style slot="head" is:inline set:html={await headingFonts(lines)} />
-  <main id="main" tabindex="-1" class="bench">
-    <section class="introduction" style={{'--span':spans[0]}}>
-      <h1>{lines.map((line, index) => (
-        <>{index > 0 && '\n'}<span class="note-line">{line}
-          {index === 1 && <svg class="doodle" viewBox="0 0 48 48" aria-hidden="true">
-            <path d="M20 4Q22 16 27 44M4 28Q25 24 44 19M7 13Q22 21 40 36M11 40Q21 26 36 6" />
-          </svg>}
-          {index === lines.length - 1 && <svg class="underline" viewBox="0 0 280 14" preserveAspectRatio="none" aria-hidden="true">
-            <path pathLength="1" d="M3 10Q112 -1 273 5Q245 6 202 11" />
-          </svg>}
-        </span></>
-      ))}</h1>
-      <p>{home.intro}</p>
-      <span class="location">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
-        </svg>{home.location}
-        <time data-local-time hidden></time>
-      </span>
-    </section>
-    {projects.map((project, i) => (
-      <div class="slot" style={{'--span':spans[i+1]}}>
-        <ProjectCard project={project} eager={i < 2} />
-      </div>
-    ))}
-    <a class="frame career" href="/resume/" aria-label="View résumé" style={{'--span':spans.at(-1)}}>
-      <ResumePreview content={content} />
-      <div class="caption">
-        <div><h2>{home.toResume.heading}</h2><p>{home.toResume.description}</p></div>
-        <span class="open">Résumé <span aria-hidden="true">→</span></span>
-      </div>
-    </a>
+  <style slot="head" is:inline set:html={await headingFonts([home.heading, ...projects.map(project => project.title)])} />
+  <main id="main" tabindex="-1">
+    <div class="bench">
+      <section class="introduction" style={{'--span':spans[0]}}>
+        <h1>{home.heading}</h1>
+        <p>{home.intro}</p>
+        <span class="location">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
+          </svg>{home.location}
+          <time data-local-time hidden></time>
+        </span>
+      </section>
+      {projects.map((project, i) => (
+        <div class="slot" style={{'--span':spans[i+1]}}>
+          <ProjectCard project={project} eager={i < 3} />
+        </div>
+      ))}
+    </div>
+    <SiteBridge to="resume" />
   </main>
   <script src="../scripts/index.ts"></script>
 </Layout>

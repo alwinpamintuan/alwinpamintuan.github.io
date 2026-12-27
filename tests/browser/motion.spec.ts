@@ -53,35 +53,26 @@ test('keyboard navigation skips the route crossfade without an unhandled rejecti
     });
   });
   await page.goto('/');
-  await page.locator('.career').press('Enter');
+  await page.getByRole('link', { name: 'View résumé' }).press('Enter');
   await page.waitForURL('**/resume/');
   await expect(page.locator('html')).not.toHaveAttribute('data-transition-started', 'true');
   expect(errors).toEqual([]);
 });
 
-test('résumé preview scrolls to skills, resets on exit and stays still with reduced motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
-  const card = page.getByRole('link', { name: 'View résumé' });
-  const stack = card.locator('.stack');
-  const sheet = card.locator('.sheet');
-  const initial = await sheet.evaluate(el => getComputedStyle(el).transform);
-  await card.hover();
-  await expect.poll(() => sheet.evaluate(el => getComputedStyle(el).transform)).not.toBe(initial);
-  const skills = card.locator('.skills');
-  if (await skills.count()) {
-    await expect.poll(() => skills.evaluate(el => Math.abs(el.getBoundingClientRect().top -
-      el.closest('.stack')!.getBoundingClientRect().top))).toBeLessThan(1);
+test('the links between Projects and Résumé share hover and reduced motion behavior', async ({ page }) => {
+  for (const [path, name] of [['/', 'View résumé'], ['/resume/', 'Explore projects']] as const) {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(path);
+    const link = page.getByRole('link', { name, exact: true });
+    const action = link.locator('.bridge-action');
+    await expect(action).toHaveText(name);
+    await link.hover();
+    await expect(link).not.toHaveCSS('transform', 'none');
+    await expect(action.locator('svg')).not.toHaveCSS('transform', 'none');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(link).toHaveCSS('transform', 'none');
+    await expect(action.locator('svg')).toHaveCSS('transform', 'none');
   }
-  await page.mouse.move(0, 0);
-  await expect(sheet).toHaveCSS('transform', initial);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await card.hover();
-  expect(await moving(stack)).toBe(false);
-  await expect(sheet).toHaveCSS('transform', initial);
-  await page.setViewportSize({ width: 375, height: 812 });
-  await expect(card.locator('.name')).toBeVisible();
-  expect(await sheet.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThan(150);
 });
 
 test('preview reserves image space and fades its backdrop for pointer entry', async ({ page }) => {
@@ -102,6 +93,37 @@ test('preview reserves image space and fades its backdrop for pointer entry', as
   await expect.poll(() => image.evaluate((img: HTMLImageElement) =>
     img.naturalWidth > 0 && img.naturalWidth === Number(img.getAttribute('width')) &&
     img.naturalHeight === Number(img.getAttribute('height')))).toBe(true);
+});
+
+test('pointer previews expand from their own card and return on close', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const slot = page.locator('.slot').last();
+  const panel = slot.locator('.snapshot');
+  await panel.evaluate(el => {
+    el.addEventListener('transitionrun', event => {
+      if (!(event instanceof TransitionEvent) || event.propertyName !== 'transform' || event.target !== el) return;
+      const opening = el.matches(':popover-open');
+      const motion = el.getAnimations().find(a => a instanceof CSSTransition && a.transitionProperty === 'transform');
+      const frames = (motion?.effect as KeyframeEffect).getKeyframes();
+      const anchor = new DOMMatrix(String(frames[opening ? 0 : 1]!.transform));
+      const well = el.closest('.slot')!.querySelector('.well')!.getBoundingClientRect();
+      const dx = anchor.e + document.documentElement.clientWidth / 2 - (well.left + well.width / 2);
+      const dy = anchor.f + innerHeight / 2 - (well.top + well.height / 2);
+      if (anchor.a < 1 && Math.hypot(dx, dy) < 5) el.setAttribute(opening ? 'data-expanded' : 'data-returned', 'true');
+    });
+  });
+  await slot.locator('.peek').click();
+  await expect(panel).toHaveAttribute('data-expanded', 'true');
+  await expect.poll(() => moving(panel)).toBe(false);
+  await panel.getByRole('button', { name: 'Close preview' }).click();
+  await expect(panel).toHaveAttribute('data-returned', 'true');
+  await expect(panel).toBeHidden();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await slot.locator('.peek').click();
+  await expect(panel).toBeVisible();
+  expect(await moving(panel)).toBe(false);
 });
 
 test('pointer presses respect reduced motion and the split button moves as a unit', async ({ page }) => {

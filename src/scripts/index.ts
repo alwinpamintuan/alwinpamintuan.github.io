@@ -1,20 +1,52 @@
 const allowPreview = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+const previewDelay = 120;
 for (const video of document.querySelectorAll<HTMLVideoElement>('.well video')) {
   const card = video.closest<HTMLAnchorElement>('.frame')!;
+  const slot = card.closest<HTMLElement>('.slot')!;
+  const snapshot = slot.querySelector<HTMLElement>('.snapshot')!;
+  let timer: number | undefined;
   const stop = () => {
+    window.clearTimeout(timer);
     video.pause();
-    card.classList.remove('playing');
+    card.classList.remove('previewing', 'playing');
   };
-  card.addEventListener('pointerenter', event => {
+  // The stationary slot includes both the moving link and its preview button.
+  slot.addEventListener('pointerenter', event => {
     if (!allowPreview.matches || event.pointerType === 'touch') return;
-    card.classList.add('playing');
-    video.currentTime = 0;
-    void video.play().catch(error => {
-      if (error.name !== 'AbortError') stop();
-    });
+    if (snapshot.popover && snapshot.matches(':popover-open')) return;
+    // Keep the cover in place until the pointer settles and playback starts.
+    card.classList.add('previewing');
+    timer = window.setTimeout(async () => {
+      try {
+        video.currentTime = 0;
+        await video.play();
+        if (!video.paused) card.classList.add('playing');
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) stop();
+      }
+    }, previewDelay);
   });
-  card.addEventListener('pointerleave', stop);
+  slot.addEventListener('pointerleave', stop);
+  slot.addEventListener('pointercancel', stop);
+  snapshot.addEventListener('beforetoggle', stop);
+  video.addEventListener('error', stop);
   allowPreview.addEventListener('change', stop);
+}
+
+// Measure on both edges so a preview returns to its card even after scrolling.
+for (const snapshot of document.querySelectorAll<HTMLElement>('.snapshot')) {
+  const well = snapshot.closest('.slot')!.querySelector<HTMLElement>('.well')!;
+  const image = snapshot.querySelector('img')!;
+  snapshot.addEventListener('beforetoggle', () => {
+    if (document.documentElement.dataset.input !== 'pointer') return;
+    const rect = well.getBoundingClientRect();
+    const x = rect.left + rect.width / 2 - document.documentElement.clientWidth / 2;
+    const y = rect.top + rect.height / 2 - window.innerHeight / 2;
+    const width = parseFloat(getComputedStyle(snapshot).width);
+    const height = Math.min(window.innerHeight, width * image.height / image.width);
+    const scale = Math.min(.85, rect.width / width, rect.height / height);
+    snapshot.style.setProperty('--from-card', `translate(${x}px, ${y}px) scale(${scale})`);
+  });
 }
 
 const backToTop = document.querySelector<HTMLAnchorElement>('.site-footer .back-to-top');

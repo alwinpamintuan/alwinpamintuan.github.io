@@ -1,7 +1,7 @@
 title: Raffler
-description: If Rappler made a raffle app.
+description: Paste names and draw a winner.
 url: https://alwinpamintuan.github.io/raffler/
-order: 2
+order: 3
 preview:
   image: /previews/raffler.webp
   alt: Raffler’s live draw with six sample participants and the entry panel

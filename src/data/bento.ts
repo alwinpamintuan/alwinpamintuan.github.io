@@ -1,11 +1,11 @@
 const wideRows = [[7, 5], [4, 4, 4], [5, 7], [5, 4, 3]];
 
 export function packBento(projectCount: number): number[] {
-  if (projectCount === 0) return [6, 6];
+  if (projectCount === 0) return [12];
+  if (projectCount === 2) return [4, 4, 4];
 
   const spans = [4, 8];
-  const rows = wideRows;
-  const cardCount = projectCount + 2;
+  const cardCount = projectCount + 1; // Introduction and projects only.
 
   for (let row = 0; spans.length < cardCount; row++) {
     const remaining = cardCount - spans.length;
@@ -14,7 +14,7 @@ export function packBento(projectCount: number): number[] {
       break;
     }
 
-    const next = rows[row % rows.length]!;
+    const next = wideRows[row % wideRows.length]!;
     spans.push(...(remaining < next.length ? [6, 6] : next));
   }
 
