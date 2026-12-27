@@ -5,8 +5,9 @@ import { sitePath } from '../../lib/urls';
 import ResumeDocument from '../../components/ResumeDocument.astro';
 import { contentRevision } from '../../lib/content-revision';
 import { loadContent } from '../../lib/content';
+import { defaultProfile, downloadPath } from '../../lib/resume-document';
 const content = loadContent();
-const profile = content.exports.profiles.find((item) => item.id === content.exports.default)!;
+const profile = defaultProfile(content);
 ---
 
 <Layout content={content} title="Résumé" noindex document>
@@ -16,10 +17,10 @@ const profile = content.exports.profiles.find((item) => item.id === content.expo
         ← Back to résumé
       </a>
       <div>
-        <a href={sitePath(`downloads/${content.profile.documentName}.pdf`)} download>
+        <a href={downloadPath(content, 'pdf')} download>
           PDF ↓
         </a>
-        <a href={sitePath(`downloads/${content.profile.documentName}.docx`)} download>
+        <a href={downloadPath(content, 'docx')} download>
           Word ↓
         </a>
         <button type="button" id="print-resume">

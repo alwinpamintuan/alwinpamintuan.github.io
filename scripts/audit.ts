@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
 import { launch } from 'chrome-launcher';
 import { serveDist } from './server.ts';
-import { loadContent } from '../src/lib/content.ts';
+import { loadContent, publishedShowcases } from '../src/lib/content.ts';
 import { siteBase, siteOrigin, sitePath } from '../src/lib/urls.ts';
 
 async function checkScriptBudget() {
@@ -42,7 +42,7 @@ try {
   });
   const data = loadContent();
   const sample = !live && data.sample;
-  const showcases = data.work.filter((w) => w.visible && w.slug).map((w) => sitePath(`${w.slug}/`));
+  const showcases = publishedShowcases(data).map((w) => sitePath(`${w.slug}/`));
   for (const route of ['/', siteBase, ...showcases]) {
     const result = await lighthouse(`${origin}${route}`, {
       port: chrome.port,

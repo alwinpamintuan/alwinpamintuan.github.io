@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { projects } from '../data/projects';
 import { siteOrigin, sitePath } from '../lib/urls';
-import { loadContent } from '../lib/content';
+import { loadContent, publishedShowcases } from '../lib/content';
 export const GET: APIRoute = () => {
   const content = loadContent();
   const locations = new Set<string>();
@@ -9,7 +9,7 @@ export const GET: APIRoute = () => {
     const paths = [
       '/',
       sitePath(),
-      ...content.work.filter((work) => work.visible && work.slug).map((work) => sitePath(work.slug + '/')),
+      ...publishedShowcases(content).map((work) => sitePath(work.slug + '/')),
       ...projects.map((project) => project.url),
     ];
     for (const path of paths) {

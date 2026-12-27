@@ -7,6 +7,7 @@ import ResumeDocument from '../../components/ResumeDocument.astro';
 import Pipeline from '../../components/Pipeline.astro';
 import Skills from '../../components/Skills.astro';
 import { loadContent, displayDate, workHref } from '../../lib/content';
+import { defaultProfile, downloadPath } from '../../lib/resume-document';
 const content = loadContent();
 const location = content.profile.introLocation ?? content.profile.location;
 const selected = content.work.filter((item) => item.visible && item.placement === 'selected');
@@ -34,7 +35,7 @@ const sections = content.sections.filter((section) => section.visible && populat
         </p>
       </div>
       <div class="hero-actions">
-        <a class="primary-action" href={sitePath(`downloads/${content.profile.documentName}.pdf`)} download>
+        <a class="primary-action" href={downloadPath(content, 'pdf')} download>
           Download résumé <span aria-hidden="true">↓</span>
         </a>
         <details class="formats">
@@ -44,10 +45,10 @@ const sections = content.sections.filter((section) => section.visible && populat
             </svg>
           </summary>
           <div>
-            <a href={sitePath(`downloads/${content.profile.documentName}.pdf`)} download>
+            <a href={downloadPath(content, 'pdf')} download>
               PDF <small>.pdf</small>
             </a>
-            <a href={sitePath(`downloads/${content.profile.documentName}.docx`)} download>
+            <a href={downloadPath(content, 'docx')} download>
               Word <small>.docx</small>
             </a>
           </div>
@@ -209,10 +210,7 @@ const sections = content.sections.filter((section) => section.visible && populat
     ))}
     <SiteBridge to="projects" />
     <div class="print-only">
-      <ResumeDocument
-        content={content}
-        profile={content.exports.profiles.find((item) => item.id === content.exports.default)!}
-      />
+      <ResumeDocument content={content} profile={defaultProfile(content)} />
     </div>
   </main>
 </Layout>

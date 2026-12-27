@@ -4,19 +4,20 @@ import { sitePath } from '../../lib/urls';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/resume.css';
 import Pipeline from '../../components/Pipeline.astro';
-import { loadContent, type Work } from '../../lib/content';
+import { loadContent, publishedShowcases, sectionVisible, type Showcase } from '../../lib/content';
 export const getStaticPaths = (() =>
-  loadContent()
-    .work.filter((work) => work.visible && work.slug)
-    .map((work) => ({ params: { slug: work.slug }, props: { work } }))) satisfies GetStaticPaths;
+  publishedShowcases(loadContent()).map((work) => ({
+    params: { slug: work.slug },
+    props: { work },
+  }))) satisfies GetStaticPaths;
 interface Props {
-  work: Work;
+  work: Showcase;
 }
 const { work } = Astro.props;
 const content = loadContent();
-const hasSection = content.sections.some((section) => section.visible && section.id === work.placement);
+const hasSection = sectionVisible(content, work.placement);
 const backLabel = hasSection ? (work.placement === 'selected' ? 'selected work' : 'projects') : 'résumé';
-const details = work.details!;
+const details = work.details;
 const caseSections = [
   { id: 'problem', label: 'Problem', title: 'The problem', text: details.problem },
   { id: 'contribution', label: 'Contribution', title: 'My contribution', text: details.contribution },

@@ -3,7 +3,8 @@ import { mkdir, writeFile, rm, rename } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, ExternalHyperlink } from 'docx';
 import { contentRevision } from '../src/lib/content-revision.ts';
-import { loadContent, resumeBlocks, resumeDocumentIdentity } from '../src/lib/content.ts';
+import { loadContent } from '../src/lib/content.ts';
+import { documentBasename, resumeBlocks, resumeDocumentIdentity } from '../src/lib/resume-document.ts';
 import { serveDist } from './server.ts';
 
 const data = loadContent();
@@ -56,7 +57,7 @@ try {
     }
     await page.evaluate(() => document.fonts.ready);
 
-    const filename = `${data.profile.documentName}${isDefault ? '' : `-${profile.id}`}`;
+    const filename = documentBasename(data, profile.id);
     await page.pdf({
       path: `${staging}/${filename}.pdf`,
       format: 'A4',
@@ -156,7 +157,7 @@ try {
   } else {
     await mkdir(downloads, { recursive: true });
     const profile = profiles[0]!;
-    const filename = `${data.profile.documentName}${profile.id === data.exports.default ? '' : `-${profile.id}`}`;
+    const filename = documentBasename(data, profile.id);
     for (const ext of ['pdf', 'docx'])
       await rename(`${staging}/${filename}.${ext}`, `${downloads}/${filename}.${ext}`);
   }
