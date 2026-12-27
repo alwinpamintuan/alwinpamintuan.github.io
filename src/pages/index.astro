@@ -6,14 +6,25 @@ import { loadContent } from '../lib/content';
 import { home } from '../data/home';
 import { projects } from '../data/projects';
 import { packBento } from '../data/bento';
-import { headingFonts } from '../lib/heading-fonts';
+import { projectFonts } from '../lib/project-fonts';
 import '../styles/projects.css';
 
 const content = loadContent();
 const spans = packBento(projects.length);
+const priorityCount = 2;
+const fonts = await projectFonts(
+  [home.heading, ...projects.map(project => project.title)],
+  [content.profile.name, home.intro, home.location, home.toResume.heading, home.toResume.description,
+    ...content.profile.links.map(link => link.label), ...projects.map(project => project.description)],
+);
 ---
 <Layout content={content} title="Projects" description={home.intro}>
-  <style slot="head" is:inline set:html={await headingFonts([home.heading, ...projects.map(project => project.title)])} />
+  <Fragment slot="head">
+    {projects.slice(0, priorityCount).map(({ preview }) => (
+      <link rel="preload" as="image" href={preview.card ?? preview.image} fetchpriority="high" />
+    ))}
+    <style is:inline set:html={fonts} />
+  </Fragment>
   <main id="main" tabindex="-1">
     <div class="bench">
       <section class="introduction" style={{'--span':spans[0]}}>
@@ -28,7 +39,7 @@ const spans = packBento(projects.length);
       </section>
       {projects.map((project, i) => (
         <div class="slot" style={{'--span':spans[i+1]}}>
-          <ProjectCard project={project} eager={i < 3} />
+          <ProjectCard project={project} priority={i < priorityCount} />
         </div>
       ))}
     </div>

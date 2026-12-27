@@ -21,7 +21,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="preload" href={sansRegular} as="font" type="font/woff2" crossorigin="anonymous" />
+    {!projects && <link rel="preload" href={sansRegular} as="font" type="font/woff2" crossorigin="anonymous" />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f3f2ec" />

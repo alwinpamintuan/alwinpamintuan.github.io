@@ -1,3 +1,7 @@
+.projects {
+  --sans:ProjectInter,'Inter',sans-serif;
+  --mono:ProjectClock,'IBM Plex Mono',ui-monospace,monospace;
+}
 .bench {
   --rim:13px;
   --corner:20px;
@@ -139,6 +143,10 @@
 }
 .slot:first-of-type .well { min-height:clamp(144px,40cqi,300px); }
 .interaction, .well video { opacity:0; }
+/* On touch screens the lazy hover still is only needed for keyboard focus. */
+@media (hover:none) {
+  .frame:not(:focus-visible) .interaction { display:none; }
+}
 .frame:focus-visible .interaction { opacity:1; }
 @media (hover:hover) and (pointer:fine) {
   .well { filter:grayscale(80%) contrast(.94); }

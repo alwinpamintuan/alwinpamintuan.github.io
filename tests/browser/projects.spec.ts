@@ -247,6 +247,28 @@ test('a slow demo keeps the cover visible and falls back to the hover image on e
   await expect(card.locator('video')).toHaveJSProperty('paused', true);
 });
 
+test('touch screens defer hover images until keyboard focus needs one', async ({ browser }) => {
+  const project = cards.find(({ preview }) => preview.hover && preview.hover !== (preview.card ?? preview.image));
+  test.skip(!project, 'Requires a separate hover image');
+  const page = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 823 } });
+  try {
+    const requested = new Set<string>();
+    page.on('request', request => requested.add(new URL(request.url()).pathname));
+    await page.goto('/');
+    const card = page.getByRole('link', { name: project.name, exact: true });
+    await card.locator('.well img').first().evaluate((img: HTMLImageElement) => img.decode());
+    await page.evaluate(async () => { await document.fonts.ready; });
+    expect(requested.has(project.preview.hover)).toBe(false);
+    await page.keyboard.press('Tab');
+    await card.focus();
+    await expect(card.locator('.interaction')).toBeVisible();
+    await expect.poll(() => requested.has(project.preview.hover)).toBe(true);
+    await card.locator('.interaction').evaluate((img: HTMLImageElement) => img.decode());
+  } finally {
+    await page.close();
+  }
+});
+
 test('project cards offer stills for reduced motion and keyboard focus', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

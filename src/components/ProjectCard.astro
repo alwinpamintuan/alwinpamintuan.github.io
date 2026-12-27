@@ -3,16 +3,17 @@ import { readFile } from 'node:fs/promises';
 import { imageMetadata } from 'astro/assets/utils';
 import type { Project } from '../lib/projects';
 
-interface Props { project: Project; eager: boolean }
-const { project, eager } = Astro.props;
+interface Props { project: Project; priority: boolean }
+const { project, priority } = Astro.props;
 const { preview, action } = project;
 const { width, height } = await imageMetadata(await readFile('public' + preview.image), preview.image);
 ---
 <a class="frame" href={project.url} aria-label={action + ' ' + project.title} aria-describedby={'desc-' + project.id}>
   <div class:list={['well', { cropped: preview.card, inset: preview.accent }]} data-project={project.id} style={{backgroundColor: preview.accent}}>
-    <img src={preview.card ?? preview.image} alt="" loading={eager ? 'eager' : 'lazy'} />
+    <img src={preview.card ?? preview.image} alt="" decoding="async" loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'low'} />
     {preview.hover && <img class="interaction" src={preview.hover} alt="" loading="lazy" fetchpriority="low" />}
-    {preview.video && <video src={preview.video} poster={preview.card ?? preview.image} preload="none" muted playsinline aria-hidden="true"></video>}
+    <!-- The cover stays visible until playback starts. A poster would bypass its lazy loading. -->
+    {preview.video && <video src={preview.video} preload="none" muted playsinline aria-hidden="true"></video>}
   </div>
   <div class="caption">
     <div><h2>{project.title}</h2><p id={'desc-' + project.id}>{project.description}</p></div>
