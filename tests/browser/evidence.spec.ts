@@ -93,6 +93,8 @@ test('mobile evidence reaches achievements and real showcase pages', async ({ pa
   await page.goto(server.url + '/');
   await page.getByRole('button', { name: 'Airflow', exact: true }).click();
   const panel = page.getByLabel('Evidence for Airflow', { exact: true });
+  await expect(panel.getByRole('link').first()).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Airflow', exact: true })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   await panel.getByRole('link').first().click();
   await expect(page.locator('#ingestion-recovery')).toBeInViewport();

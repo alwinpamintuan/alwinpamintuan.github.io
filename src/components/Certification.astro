@@ -1,0 +1,37 @@
+---
+import { credentialDates, type Certification } from '../lib/content';
+
+interface Props {
+  item: Certification;
+}
+
+const { item } = Astro.props;
+const dates = credentialDates(item).join(' · ');
+---
+
+<article class="certification">
+  <div>
+    <h3>{item.name}</h3>
+    <p class="credential-details">
+      <span>{item.issuer}</span>
+      {dates && <span class="meta">{dates}</span>}
+    </p>
+  </div>
+  {item.credentialUrl && (
+    <a href={item.credentialUrl} aria-label={`View credential for ${item.name}`}>
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M6 18 18 6M6 6h12v12" />
+      </svg>
+    </a>
+  )}
+</article>

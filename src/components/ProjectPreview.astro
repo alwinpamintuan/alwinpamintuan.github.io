@@ -1,0 +1,97 @@
+---
+import { readFile } from 'node:fs/promises';
+import { imageMetadata } from 'astro/assets/utils';
+import type { Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+  index: number;
+  count: number;
+}
+const { project, index, count } = Astro.props;
+const { preview, action } = project;
+const previewId = 'preview-' + project.id;
+const { width, height } = await imageMetadata(await readFile('public' + preview.image), preview.image);
+---
+
+<button
+  class="peek"
+  popovertarget={previewId}
+  aria-label={'Preview ' + project.title}
+  title={'Preview ' + project.title}
+>
+  <svg
+    viewBox="0 0 24 24"
+    width="21"
+    height="21"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
+    <path d="M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4m0 6v4q0 2-2 2h-4m-6 0H5q-2 0-2-2v-4" />
+    {preview.video && (
+      <path d="M9.5 8 16 12 9.5 16Z" fill="currentColor" stroke-linejoin="round" stroke-width="1.2" />
+    )}
+  </svg>
+</button>
+<div class="snapshot" popover="auto" id={previewId} role="dialog" aria-label={project.title + ' preview'}>
+  <div class="bar">
+    <strong>{project.title}</strong>
+    <a href={project.url}>
+      {action === 'Try' ? 'Try demo' : action + ' app'}
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M4.5 15.5 15 5M5.5 5H15v9.5" />
+      </svg>
+    </a>
+    <button popovertarget={previewId} popovertargetaction="hide" aria-label="Close preview" autofocus>
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="m5 5 10 10M5 15 15 5" />
+      </svg>
+    </button>
+  </div>
+  <div class="stage" data-project={project.id} data-swipe={count > 1 ? '' : undefined}>
+    <div class="media">
+      <img
+        src={preview.image}
+        alt={preview.alt}
+        width={width}
+        height={height}
+        loading="lazy"
+        draggable="false"
+      />
+    </div>
+  </div>
+  <div class="deck" hidden>
+    {count > 1 && (
+      <div class="pager">
+        <button data-step="-1" aria-label="Previous project" aria-keyshortcuts="ArrowLeft">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m12.5 4.5-5.5 5.5 5.5 5.5" />
+          </svg>
+        </button>
+        <span>
+          {index + 1} / {count}
+        </span>
+        <button data-step="1" aria-label="Next project" aria-keyshortcuts="ArrowRight">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m7.5 4.5 5.5 5.5-5.5 5.5" />
+          </svg>
+        </button>
+      </div>
+    )}
+    {preview.video && (
+      <button class="demo-control">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path class="play" d="M6 4.5 15 10 6 15.5Z" />
+          <path class="stop" d="M5 5h10v10H5Z" />
+        </svg>
+        <span>Play demo</span>
+      </button>
+    )}
+    <span class="demo-error" role="status" hidden>
+      Demo unavailable
+    </span>
+  </div>
+</div>

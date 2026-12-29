@@ -1,0 +1,263 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--bezel);
+  box-shadow: var(--key);
+  text-decoration: none;
+  border-radius: inherit;
+  min-height: 50cqi; /* At least half the width of this project's grid slot. */
+  background: linear-gradient(165deg, var(--plastic), light-dark(#f8f7f2, #303135));
+  position: relative;
+  translate: 0 var(--lift);
+  touch-action: manipulation;
+}
+.frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    0 2px 1px light-dark(#c9c5ba, #20201e),
+    0 5px 6px -2px light-dark(#382e1f55, #0009),
+    0 12px 20px -9px light-dark(#33271740, #0009);
+  opacity: 0;
+}
+.frame:focus-visible {
+  outline-offset: 3px;
+}
+.caption > div {
+  display: contents;
+}
+.well {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--corner) - 6px);
+  background: var(--surface-muted);
+  min-height: 132px;
+}
+.well::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 4px #00000026,
+    0 1px 0 var(--lip);
+  pointer-events: none;
+}
+.well > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Give each cover, hover still and video the same framing. */
+.well.cropped:not(.inset) > * {
+  object-fit: cover;
+}
+.well.cropped.inset > * {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 96%;
+  margin: auto;
+  mask-image: linear-gradient(to right, transparent, #000 6% 94%, transparent);
+}
+/* Leave the torn edge of the receipt visible. Keep only the headline on the cover. */
+.well.cropped[data-project='perable'] > * {
+  top: 50%;
+  bottom: auto;
+  translate: 0 -55.5%;
+  max-height: 108%;
+}
+.well.cropped[data-project='perable'] > img:first-child {
+  mask: var(--perable-mask) center / 100% 100% no-repeat;
+}
+.well[data-project='io'] {
+  isolation: isolate;
+}
+/* The workstation cover crops horizontally, so the mark scales with its height. */
+.well[data-project='io']::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  height: 34%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 35.6%;
+  transform: translate(-60%, -50%) skewY(4deg) scaleX(0.94);
+  background:
+    url('/previews/io-mark.svg') center / 39% no-repeat,
+    var(--io-glow) center / 100% 100% no-repeat;
+  opacity: 0.78;
+}
+.well[data-project='io'] :is(.interaction, video) {
+  z-index: 2;
+}
+.well[data-project='io']::after {
+  z-index: 3;
+  background: var(--io-light) center / 100% 100% no-repeat;
+}
+:root[data-theme='dark'] .well[data-project='io']::after {
+  background-image: var(--io-dark);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .well[data-project='io']::after {
+    background-image: var(--io-dark);
+  }
+}
+.well[data-project='raffler'] {
+  container-type: size;
+}
+.well.cropped[data-project='raffler'] > * {
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  max-height: 100%;
+  mask: var(--raffler-mask) center / 100% 100% no-repeat;
+}
+/* On short cards the top row of names sits beside the preview button. */
+@container (height < 205px) {
+  .well.cropped[data-project='raffler'] > * {
+    max-width: min(100%, calc(125% - 116px));
+  }
+}
+/* On compact cards frame the draw itself. The full preview still shows all names. */
+@container (width < 260px) {
+  .well.cropped[data-project='raffler'] > * {
+    max-width: 160%;
+    mask-image: var(--raffler-compact-mask);
+  }
+}
+@container (width < 190px) {
+  .well.cropped[data-project='raffler'] > * {
+    max-width: 132%;
+    top: 54%;
+  }
+}
+.slot:first-of-type .well {
+  min-height: clamp(144px, 40cqi, 300px);
+}
+.interaction,
+.well video {
+  opacity: 0;
+}
+/* On touch screens the lazy hover still is only needed for keyboard focus. */
+@media (hover: none) {
+  .frame:not(:focus-visible) .interaction {
+    display: none;
+  }
+}
+.frame:focus-visible .interaction {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .frame:hover:not(.previewing) .interaction {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .interaction,
+    .well video {
+      transition: opacity var(--motion-release) ease-out;
+    }
+    .frame.playing video {
+      opacity: 1;
+      transition-duration: var(--motion-color);
+    }
+    /* Hold the paused frame while the full screenshot covers it. */
+    .slot:has(.snapshot:popover-open) .well video {
+      transition-delay: var(--motion-settle);
+    }
+  }
+}
+/* Give the title its natural width while reserving room for the arrow. */
+.caption {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(16px, 1fr);
+  align-items: center;
+  gap: 0 var(--space-3);
+  padding: 14px calc(var(--panel-padding) - var(--bezel)) 10px;
+}
+.caption h2 {
+  font: var(--type-title);
+  letter-spacing: var(--tracking-title);
+}
+.caption p {
+  grid-column: 1/-1;
+  grid-row: 2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  color: var(--muted);
+  font: var(--type-detail);
+  margin-top: 5px;
+}
+.open-arrow {
+  justify-self: end;
+  color: var(--ink);
+}
+@container (width < 220px) {
+  .caption {
+    padding-inline: var(--space-2);
+    column-gap: var(--space-1);
+  }
+  .open-arrow {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .frame:hover {
+    color: var(--ink);
+  }
+  .frame:hover .open-arrow {
+    color: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .slot:hover {
+      --lift: -4px;
+      z-index: 1;
+    }
+    .frame::before {
+      transition: opacity var(--lift-time) var(--ease);
+    }
+    .slot:hover .frame::before {
+      opacity: 1;
+    }
+    /* Keep the bottom edge clickable as the face moves up. */
+    .slot:hover .frame::after {
+      content: '';
+      position: absolute;
+      inset: 100% 0 auto;
+      height: 5px;
+    }
+    .open-arrow {
+      transition:
+        color var(--motion-color) ease,
+        transform var(--motion-panel) var(--ease);
+    }
+    .frame:hover .open-arrow {
+      transform: translate(2px, -1px);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame {
+    transition: translate var(--lift-time) var(--ease);
+  }
+  .slot:has(.frame:active:not(:focus-visible)) {
+    --lift: 1px;
+    --lift-time: var(--motion-press);
+  }
+  @media (hover: none) {
+    .slot {
+      --lift-time: var(--motion-release);
+    }
+  }
+  .frame:active:not(:focus-visible)::before {
+    opacity: 0;
+  }
+}

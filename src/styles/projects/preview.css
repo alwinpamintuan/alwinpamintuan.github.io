@@ -1,0 +1,403 @@
+.peek,
+.snapshot button,
+.snapshot .bar a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+}
+.peek {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: #fff;
+  translate: 0 var(--lift);
+  background: linear-gradient(160deg, #444547, #232426);
+  box-shadow:
+    inset 0 1px 1px #ffffff52,
+    inset 0 -1px 1px #14141570,
+    0 0 0 1px #ffffff29,
+    0 1.5px 0 #121315,
+    0 3px 5px #0004;
+}
+.peek::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+@media (360px <= width <= 680px) {
+  @container (width < 240px) {
+    .peek {
+      top: 12px;
+      right: 12px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+    .peek::before {
+      inset: -7px;
+    }
+    .peek svg {
+      width: 18px;
+    }
+  }
+}
+.peek:active {
+  box-shadow:
+    inset 0 1px 3px #0007,
+    0 0 0 1px #0002,
+    0 1px 2px #0002;
+}
+.peek:focus-visible {
+  outline: 2px solid #fff;
+  box-shadow: 0 0 0 9px #18181a;
+}
+.snapshot {
+  container: preview / inline-size;
+  width: min(94vw, 1000px);
+  max-width: 100%;
+  max-height: 96svh;
+  margin: auto;
+  inset: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  background: var(--paper);
+  color: var(--ink);
+  border: none;
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 1px var(--lip),
+    0 24px 80px #0005;
+  overscroll-behavior: contain;
+}
+.snapshot::backdrop {
+  background: #0e1015b8;
+}
+.snapshot {
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .bar,
+  .deck,
+  .pager {
+    display: flex;
+    align-items: center;
+  }
+  .bar {
+    gap: var(--space-3);
+    padding: 6px 0 6px var(--space-2);
+  }
+  .bar strong {
+    min-width: 0;
+    margin-right: auto;
+    font: var(--type-title);
+    letter-spacing: var(--tracking-title);
+    overflow-wrap: anywhere;
+  }
+  .bar a,
+  & button {
+    flex-shrink: 0;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 10px;
+    font: var(--type-label);
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--ink);
+    background: transparent;
+  }
+  & :focus-visible {
+    outline-offset: -2px;
+  }
+  .bar a {
+    padding-inline: var(--space-3);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .bar a svg {
+    width: 16px;
+  }
+  .stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--surface-muted);
+  }
+  .stage[data-swipe] {
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  .media {
+    position: relative;
+    background: center / contain no-repeat;
+  }
+  .media[data-loading] img {
+    opacity: 0;
+  }
+  .stage > .departing {
+    position: absolute;
+    inset: 0;
+    background: center / contain no-repeat var(--surface-muted);
+    pointer-events: none;
+    opacity: 0;
+  }
+  .stage img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: max(120px, calc(96svh - 128px));
+    object-fit: contain;
+  }
+  .stage video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+    background: #101929;
+  }
+  /* Center the workstation and the QR selection, cropping only the unused margins. */
+  .stage:is([data-project='io'], [data-project='qr-snip']) video {
+    object-fit: cover;
+  }
+  &.demo-active .stage video {
+    visibility: visible;
+  }
+  .deck {
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    padding-top: 10px;
+  }
+  .pager {
+    gap: var(--space-2);
+    flex-shrink: 0;
+    color: var(--muted);
+    font: var(--type-detail);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .deck button {
+    box-shadow: var(--key);
+    background: var(--plastic);
+  }
+  .deck .demo-control,
+  .demo-error {
+    margin-left: auto;
+    padding-inline: 15px;
+  }
+  /* Keep the same touch target through Play, Cancel and Stop. */
+  .deck .demo-control {
+    min-width: min(100%, 9em);
+  }
+  .demo-error {
+    color: var(--muted);
+    font: var(--type-detail);
+  }
+  .demo-control svg {
+    width: 17px;
+    fill: currentColor;
+  }
+  &.demo-active .demo-control {
+    color: #211e1e;
+    background: var(--signal);
+  }
+  .demo-control[aria-busy='true'] svg,
+  &:not(.demo-active) .stop,
+  &.demo-active .play {
+    display: none;
+  }
+  .demo-control[aria-busy='true']::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+  }
+  @media (width < 420px) {
+    & {
+      padding-inline: 9px;
+    }
+    .bar {
+      gap: 5px;
+    }
+    .pager {
+      gap: 5px;
+    }
+    .bar a,
+    .deck .demo-control,
+    .demo-error {
+      padding-inline: var(--space-2);
+    }
+    .deck .demo-control {
+      min-width: min(100%, 8em);
+    }
+  }
+  @media (orientation: landscape) and (height < 540px) {
+    & {
+      width: min(94vw, max(440px, 160svh));
+    }
+    .deck {
+      padding-top: 4px;
+    }
+    .bar {
+      padding-block: 2px;
+    }
+    .stage img {
+      max-height: max(100px, calc(96svh - 108px));
+    }
+  }
+  /* Reflow the controls as text grows, including on narrow landscape previews. */
+  @container preview (width < 16rem) {
+    .bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-2);
+      padding: var(--space-2) 0;
+    }
+    .bar strong {
+      padding-inline-start: var(--space-2);
+    }
+    .bar button {
+      grid-area: 1 / 2;
+    }
+    .bar a {
+      grid-area: 2 / 1 / auto / -1;
+    }
+    .pager {
+      flex: 1;
+      justify-content: space-between;
+    }
+    .deck .demo-control {
+      width: 100%;
+      margin: 0;
+    }
+  }
+}
+@supports not selector(:popover-open) {
+  .peek,
+  .snapshot {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .snapshot .media[data-rebound] {
+    transition: transform var(--motion-press) var(--ease);
+  }
+  .snapshot .media:has(+ .departing) {
+    animation: page-in var(--motion-menu) var(--ease);
+  }
+  @keyframes page-in {
+    from {
+      transform: translateX(var(--entry));
+    }
+  }
+  .snapshot .stage > .departing {
+    transform: var(--offset) translateX(var(--exit));
+    transition:
+      transform var(--motion-menu) var(--ease),
+      opacity var(--motion-menu) ease-out;
+  }
+  @starting-style {
+    .snapshot .stage > .departing {
+      transform: var(--offset);
+      opacity: 1;
+    }
+  }
+  .snapshot .demo-control[aria-busy='true']::before {
+    animation: loading 800ms linear infinite;
+  }
+  @keyframes loading {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  html[data-input='pointer'] .snapshot .media:not([data-loading]) img {
+    transition: opacity var(--motion-color) ease;
+  }
+  .snapshot button,
+  .snapshot .bar a {
+    transition:
+      transform var(--motion-release) var(--ease),
+      background-color var(--motion-color);
+  }
+  .peek {
+    transition:
+      translate var(--lift-time) var(--ease),
+      transform var(--motion-release) var(--ease),
+      color var(--motion-color);
+  }
+  .snapshot :is(button, .bar a):active:not(:focus-visible) {
+    transform: scale(0.97);
+    transition-duration: var(--motion-press);
+  }
+  .peek:active:not(:focus-visible) {
+    transform: translateY(1.5px) scale(0.96);
+    transition-duration: var(--motion-press);
+  }
+  html[data-input='pointer'] .snapshot:not([data-paging]) {
+    --travel: var(--motion-panel);
+    transform: var(--from-card, none);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--travel) var(--ease),
+      opacity var(--travel) ease-out,
+      display var(--travel) allow-discrete,
+      overlay var(--travel) allow-discrete;
+  }
+  html[data-input='pointer'] .snapshot:popover-open:not([data-paging]) {
+    --travel: var(--motion-settle);
+    transition-delay: 0ms;
+    transition-duration: var(--travel), 100ms, var(--travel), var(--travel);
+    transition-timing-function: var(--ease);
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  html[data-input='pointer'] .snapshot:not([data-paging])::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--motion-panel) ease,
+      display var(--motion-panel) allow-discrete,
+      overlay var(--motion-panel) allow-discrete;
+  }
+  html[data-input='pointer'] .snapshot:popover-open:not([data-paging])::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    html[data-input='pointer'] .snapshot:popover-open:not([data-paging]) {
+      transform: var(--from-card, none);
+      opacity: 0;
+    }
+    html[data-input='pointer'] .snapshot:popover-open:not([data-paging])::backdrop {
+      opacity: 0;
+    }
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .peek:hover {
+    background: var(--signal);
+    color: #211e1e;
+  }
+  .snapshot button:hover {
+    background: var(--surface-muted);
+    color: var(--ink);
+  }
+  .snapshot .bar a:hover {
+    background: var(--accent);
+  }
+}

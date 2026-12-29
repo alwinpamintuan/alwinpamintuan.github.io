@@ -1,0 +1,75 @@
+---
+import ContactLinks from './ContactLinks.astro';
+import type { Resume } from '../lib/content';
+import { downloadPath } from '../lib/resume-document';
+import '../styles/resume/hero.css';
+
+interface Props {
+  content: Resume;
+}
+
+const { content } = Astro.props;
+const { profile } = content;
+const { summary } = profile;
+const location = profile.introLocation ?? profile.location;
+const pdf = downloadPath(content, 'pdf');
+---
+
+<section class="hero" id="top" aria-labelledby="intro-title">
+  <div class="hero-title">
+    <h1 id="intro-title">
+      {summary.endsWith('.') ? (
+        <>
+          {summary.slice(0, -1)}
+          <span>.</span>
+        </>
+      ) : (
+        summary
+      )}
+    </h1>
+    <p class="profile-line">
+      <strong>{profile.title}</strong>
+      {location && (
+        <>
+          {' '}
+          <span>based in {location}.</span>
+        </>
+      )}
+    </p>
+  </div>
+  <div class="hero-actions">
+    <a class="primary-action" href={pdf} download>
+      <span aria-hidden="true">
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+        </svg>
+      </span>
+      Download PDF
+    </a>
+    <details class="formats">
+      <summary aria-label="Download formats">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+      </summary>
+      <div>
+        <a href={pdf} download>
+          PDF <small>.pdf</small>
+        </a>
+        <a href={downloadPath(content, 'docx')} download>
+          Word <small>.docx</small>
+        </a>
+      </div>
+    </details>
+  </div>
+  <ContactLinks profile={profile} intro />
+</section>

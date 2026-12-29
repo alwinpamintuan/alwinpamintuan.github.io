@@ -1,7 +1,7 @@
 ---
-import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
 import sansRegular from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import '../styles/site-tokens.css';
 import '../styles/global.css';
@@ -31,7 +31,8 @@ const {
 const pageTitle = title
   ? `${title} · ${content.profile.name}`
   : `${content.profile.name} · ${content.profile.title}`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// Astro emits the error page as a file even with directory-style routes.
+const canonical = new URL(Astro.url.pathname === '/404/' ? '/404.html' : Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
@@ -90,7 +91,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <div class="shell">
       <header class="site-header">
         <a class="site-home" href="/">
-          {content.profile.name}
+          <span>{content.profile.name}</span>
         </a>
         {sections.length > 0 && (
           <details class="page-menu">
@@ -103,7 +104,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
                 stroke-linecap="round"
                 aria-hidden="true"
               >
-                <path d="M5 7h14M5 12h14M5 17h9" />
+                <path d="M5 7h14" />
+                <path d="M5 12h14" />
+                <path d="M5 17h9" />
               </svg>
             </summary>
             <nav class="header-nav" data-section-nav aria-label="On this page">
@@ -116,11 +119,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <ThemeToggle />
       </header>
       <slot />
-      <SiteFooter
-        profiles={content.profile.links}
-        email={content.profile.email}
-        topHref={projects ? '#main' : '#top'}
-      />
+      <SiteFooter profile={content.profile} topHref={projects ? '#main' : '#top'} />
     </div>
     <script src="../scripts/site-navigation.ts"></script>
   </body>

@@ -1,0 +1,11 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Layout from './Layout.astro';
+import '../styles/resume.css';
+type Props = ComponentProps<typeof Layout>;
+---
+
+<Layout {...Astro.props}>
+  <slot />
+  <script src="../scripts/resume.ts"></script>
+</Layout>

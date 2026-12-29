@@ -1,8 +1,8 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { sitePath } from '../../lib/urls';
-import Layout from '../../layouts/Layout.astro';
-import '../../styles/resume.css';
+import ResumeLayout from '../../layouts/ResumeLayout.astro';
+import TechnologyList from '../../components/TechnologyList.astro';
 import WorkPreview from '../../components/WorkPreview.astro';
 import { loadContent, publishedShowcases, sectionVisible, type Showcase } from '../../lib/content';
 export const getStaticPaths = (() =>
@@ -26,7 +26,7 @@ const caseSections = [
 ];
 ---
 
-<Layout content={content} title={work.title} description={work.summary} sections={caseSections}>
+<ResumeLayout content={content} title={work.title} description={work.summary} sections={caseSections}>
   <main id="main" class="showcase">
     <div id="top" class="showcase-intro">
       <a class="text-link" href={sitePath(hasSection ? `#${work.placement}` : '')}>
@@ -37,11 +37,7 @@ const caseSections = [
         {work.type} · {work.year}
       </p>
       <p class="intro">{work.summary}</p>
-      <ul class="tags" aria-label="Technologies">
-        {work.technologies.map((tool) => (
-          <li>{tool}</li>
-        ))}
-      </ul>
+      <TechnologyList tools={work.technologies} />
       {(work.source || work.demo) && (
         <div class="showcase-links">
           {work.demo && (
@@ -71,4 +67,4 @@ const caseSections = [
       ))}
     </div>
   </main>
-</Layout>
+</ResumeLayout>

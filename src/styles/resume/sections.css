@@ -1,0 +1,244 @@
+.experience + .experience {
+  padding-top: var(--space-4);
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.company-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.company-heading h3,
+.role-heading h4,
+.education h3,
+.certification h3 {
+  font: var(--type-body);
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+}
+.company-heading h3 {
+  font-weight: 600;
+}
+.roles {
+  --timeline-inset: var(--space-7);
+  padding-left: var(--timeline-inset);
+}
+.role {
+  position: relative;
+}
+.role:not(:last-child) {
+  padding-bottom: 18px;
+}
+.role:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(3px - var(--timeline-inset));
+  top: 19px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--line);
+}
+.role::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--timeline-inset));
+  top: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--muted),
+    0 0 0 4px var(--paper);
+}
+.role[data-current]::before {
+  background: var(--signal);
+  box-shadow: 0 0 0 4px var(--accent-wash);
+}
+.role[data-current] h4 {
+  font-weight: 500;
+  color: var(--ink);
+}
+.role-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+.role-heading h4 {
+  font-weight: 400;
+  color: var(--muted);
+}
+.role > p {
+  color: var(--muted);
+  margin-top: 10px;
+}
+.role ul {
+  padding-left: 18px;
+  margin-top: 12px;
+}
+.role li + li {
+  margin-top: 8px;
+}
+.role li::marker {
+  color: var(--muted);
+}
+.role li {
+  scroll-margin-block: 24px;
+}
+.role li:target {
+  background: var(--accent-wash);
+  outline: 5px solid var(--accent-wash);
+}
+
+.principles article + article {
+  margin-top: 24px;
+}
+.principles h3 {
+  font: var(--type-title);
+  letter-spacing: var(--tracking-title);
+}
+.principles p {
+  color: var(--muted);
+  margin-top: 8px;
+}
+.education {
+  align-items: first baseline;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2) var(--space-6);
+}
+.education p {
+  color: var(--muted);
+  grid-column: 1;
+  text-wrap: pretty;
+}
+.education .meta {
+  grid-column: 2;
+  grid-row: 1;
+}
+.education + .education {
+  margin-top: 28px;
+}
+.education-highlights {
+  grid-column: 1 / -1;
+  padding-left: 18px;
+  margin-top: 12px;
+  color: var(--muted);
+}
+.education-highlights li + li {
+  margin-top: 8px;
+}
+.certification {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+.certification + .certification {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hairline);
+}
+.certification h3 {
+  text-wrap: pretty;
+}
+.credential-details {
+  margin-top: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-4);
+  align-items: baseline;
+  font: var(--type-detail);
+  color: var(--muted);
+}
+@container resume (width >= 890px) {
+  .certification > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 20px;
+  }
+  .credential-details {
+    display: contents;
+  }
+  .credential-details .meta {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+.certification a {
+  display: grid;
+  place-items: center end;
+  color: var(--muted);
+}
+.certification a::before {
+  position: absolute;
+  inset: -8px 0;
+  content: '';
+  border-radius: 6px;
+}
+.certification + .certification a::before {
+  top: 8px;
+}
+.certification a:focus-visible {
+  outline: none;
+}
+.certification a:focus-visible::before {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.certification:has(a:focus-visible) h3 {
+  color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  /* Let the dates use the whole row while the arrow sits beside the title. */
+  .certification {
+    gap: var(--space-1) var(--space-3);
+    align-items: start;
+  }
+  .certification > div {
+    display: contents;
+  }
+  .certification a {
+    grid-area: 1 / 2;
+    margin-top: calc((1lh - 20px) / 2);
+  }
+  .credential-details {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    flex-direction: column;
+    row-gap: 0;
+  }
+  .credential-details .meta,
+  .education p {
+    text-wrap: balance;
+  }
+  .roles {
+    --timeline-inset: var(--space-6);
+  }
+  .role:not(:last-child) {
+    padding-bottom: var(--space-4);
+  }
+  .role-heading {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .company-heading {
+    flex-wrap: wrap;
+    margin-bottom: var(--space-2);
+  }
+  .education {
+    grid-template-columns: 1fr;
+    row-gap: var(--space-1);
+  }
+  .education .meta {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

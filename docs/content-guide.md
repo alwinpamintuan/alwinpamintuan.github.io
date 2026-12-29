@@ -113,7 +113,7 @@ Use `honors` for distinctions and `highlights` for verified research, leadership
 
 ### Link skills to evidence
 
-The Technical Skills section reads `expertise[].tools`. Add `skills` to an experience achievement or list `technologies` on a project to connect that work to a skill. Use the same name in each place. Matching ignores case and surrounding spaces, so aliases such as `Postgres` and `PostgreSQL` need a consistent spelling. Keep evidence visible in its homepage section and tag only tools you used.
+The Technical Skills section reads `expertise[].tools`. Add `skills` to an experience achievement or list `technologies` on a project to connect that work to a skill. Use the same name in each place. Matching ignores case and surrounding spaces, so aliases such as `Postgres` and `PostgreSQL` need a consistent spelling. Keep evidence visible in its résumé section and tag only tools you used.
 
 A skill with evidence opens a “Related to” panel. For credentials, add a matching list such as `skills: [Databricks]` to a certification that has a `credentialUrl`. The panel links directly to that credential. Choose another skill to switch panels. Select the active skill again, use Close, or press Escape to dismiss it. Close and Escape return focus to the skill. Achievement links close the panel and focus the matching bullet. Project links open the showcase or external site, or focus the project entry when it has no destination.
 
@@ -121,7 +121,9 @@ Skills without evidence appear as plain text. Without JavaScript, the page offer
 
 ## Adding projects
 
-Add projects to `work` in the [résumé YAML](../src/content/resume.yml). Entries within each category appear in YAML order. Use `placement: selected` for Selected Work or `placement: other` for More Projects.
+For a card on the Projects homepage, follow [Add a project](../README.md#add-a-project). The résumé has a separate list in [`resume.yml`](../src/content/resume.yml).
+
+For the first résumé project, replace `work: []` with `work:` and indent one of the example entries below by two spaces. Append later entries at the same indentation. Use `placement: selected` for Selected Work or `placement: other` for More Projects. Each category follows YAML order.
 
 | Goal | Field |
 | --- | --- |
@@ -223,7 +225,7 @@ exports:
 
 ### Generate and review downloads
 
-Use `npm run build` for a fresh site and all export profiles. Install Playwright Chromium first. The exporter runs a temporary local server, reads the built document view, and generates A4 PDFs and DOCX files. The stylesheet controls PDF margins and the export script controls Word page dimensions and margins. [Print styles](../src/styles/resume.css) · [Exporter](../scripts/export.ts)
+Use `npm run build` for a fresh site and all export profiles. Install Playwright Chromium first. The exporter runs a temporary local server, reads the built document view, and generates A4 PDFs and DOCX files. The [page styles](../src/styles/site-chrome.css) control PDF margins and the [export script](../scripts/export.ts) controls Word page dimensions and margins.
 
 | Command | When to use it |
 | --- | --- |
@@ -295,7 +297,7 @@ Optional collections default to empty lists. The [schema](../src/lib/content.ts)
 
 ## Appearance
 
-[Layout.astro](../src/layouts/Layout.astro) provides navigation, theme selection and the footer. [Résumé styles](../src/styles/resume.css) control the screen and print layouts. See [Motion and accessibility](../README.md#motion-and-accessibility) for input and reduced-motion behavior.
+[Layout.astro](../src/layouts/Layout.astro) provides navigation, theme selection and the footer. [Résumé styles](../src/styles/resume.css) control the page layout. [Document styles](../src/styles/resume/document.css) control the printable résumé. See [Motion and accessibility](../README.md#motion-and-accessibility) for input and reduced-motion behavior.
 
 - The section menu lists visible sections that contain entries. The sticky header and anchor offsets keep navigation targets readable.
 - The theme follows the system until the visitor makes a choice. The `personal-site:theme` preference applies to both pages.
@@ -341,7 +343,7 @@ Pages serves static assets. Use a separate service for APIs, databases, and serv
 | The exporter cannot find the document view | Run `npm run build`, or run `npm run build:site` before `npm run export`. Check that the build and YAML match. |
 | The exporter reports that content changed | Run `npm run build` to regenerate both formats from the current résumé. A standalone export checks the built page against the parsed YAML and keeps the previous downloads if they differ. |
 | Screenshot validation fails | Check the file under `public/resume/images/` and the `/images/` path in YAML. |
-| Work is missing | Check the entry's visibility and placement, and whether its homepage section is enabled. |
+| Work is missing | Check the entry's visibility and placement, and whether its résumé section is enabled. Homepage cards use [separate project files](../README.md#add-a-project). |
 | The browser test server cannot start | Free port `4322` and run `npm run build` before testing. |
 | GitHub Pages returns 404 | Check the repository name, Pages source, workflow logs, and deployment status. |
 | An independent app's assets return 404 | Check the base path and asset URLs in the app's repository. |

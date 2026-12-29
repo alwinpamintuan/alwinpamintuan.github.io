@@ -1,41 +1,56 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import ProjectPreview from '../components/ProjectPreview.astro';
 import SiteBridge from '../components/SiteBridge.astro';
 import { loadContent } from '../lib/content';
 import { home } from '../data/home';
-import { projects } from '../data/projects';
 import { packBento } from '../data/bento';
+import { projectCards } from '../data/project-covers';
+import { projectEffects } from '../lib/project-effects';
 import { projectFonts } from '../lib/project-fonts';
 import '../styles/projects.css';
 
 const content = loadContent();
-const spans = packBento(projects.length);
-const priorityCount = 2;
+const spans = packBento(projectCards.length);
+const priorityCards = projectCards.filter((card) => card.priority);
+const effects = await projectEffects(projectCards.map(({ project }) => project.id));
 const fonts = await projectFonts(
-  [home.heading, ...projects.map((project) => project.title)],
+  [
+    content.profile.name,
+    home.heading,
+    home.toResume.heading,
+    ...projectCards.map(({ project }) => project.title),
+  ],
   [
     content.profile.name,
     home.intro,
     home.location,
-    home.toResume.heading,
     home.toResume.description,
     ...content.profile.links.map((link) => link.label),
-    ...projects.map((project) => project.description),
+    ...projectCards.map(({ project }) => project.description),
   ],
 );
 ---
 
 <Layout content={content} title="Projects" description={home.intro}>
   <Fragment slot="head">
-    {projects.slice(0, priorityCount).map(({ preview }) => (
-      <link rel="preload" as="image" href={preview.card ?? preview.image} fetchpriority="high" />
+    {priorityCards.map(({ cover }) => (
+      <link
+        rel="preload"
+        as="image"
+        href={cover.src}
+        imagesrcset={cover.srcset}
+        imagesizes={cover.sizes}
+        fetchpriority="high"
+      />
     ))}
-    <style is:inline set:html={fonts} />
+    <style is:inline set:html={fonts + effects} />
   </Fragment>
   <main id="main" tabindex="-1">
-    <div class:list={['bench', { 'four-projects': projects.length === 4 }]}>
+    <div class:list={['bench', { 'four-projects': projectCards.length === 4 }]}>
       <section class="introduction" style={{ '--span': spans[0] }}>
+        <div class="grille" aria-hidden="true"></div>
         <h1>{home.heading}</h1>
         <p>{home.intro}</p>
         <span class="location">
@@ -51,17 +66,18 @@ const fonts = await projectFonts(
             <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
             <circle cx="12" cy="10" r="2.5" />
           </svg>
-          {home.location}
-          <time data-local-time hidden></time>
+          <span>{home.location}</span>
+          <time data-local-time></time>
         </span>
       </section>
-      {projects.map((project, i) => (
+      {projectCards.map((card, i) => (
         <div class="slot" style={{ '--span': spans[i + 1] }}>
-          <ProjectCard project={project} priority={i < priorityCount} />
+          <ProjectCard {...card} />
+          <ProjectPreview project={card.project} index={i} count={projectCards.length} />
         </div>
       ))}
     </div>
     <SiteBridge to="resume" />
   </main>
-  <script src="../scripts/index.ts"></script>
+  <script src="../scripts/projects.ts"></script>
 </Layout>

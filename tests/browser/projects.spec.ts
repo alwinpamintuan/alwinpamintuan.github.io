@@ -1,26 +1,16 @@
-import { test, expect, type Route } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 
-import { readFileSync, readdirSync } from 'node:fs';
-import { parse } from 'yaml';
+import { cards, heading } from '../support/projects.ts';
 import { content } from '../support/content.ts';
 
-const cards = readdirSync('src/content/projects')
-  .filter((file) => file.endsWith('.yml'))
-  .map((file) => ({ file, data: parse(readFileSync('src/content/projects/' + file, 'utf8')) }))
-  .filter(({ data }) => data.visible !== false)
-  .sort((a, b) => (a.data.order ?? 100) - (b.data.order ?? 100) || a.file.localeCompare(b.file))
-  .map(({ data }) => {
-    const action = data.action ?? 'Open';
-    return { ...data, action, name: action + ' ' + data.title };
-  });
 const projectLinks = cards.map(({ name, url }) => [name, url] as const);
 const contacts = content.profile.links.map((link) => [link.label, link.url] as const);
 const destinations = [
   ...projectLinks,
   ['View résumé', '/resume/'] as const,
-  ...contacts,
   ['Email', 'mailto:' + content.profile.email] as const,
+  ...contacts,
 ];
 
 test('sitemap includes visible homepage projects hosted on this site', async ({ page, request }) => {
@@ -133,7 +123,7 @@ test('projects and contacts remain available without JavaScript', async ({ brows
   const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: 'light' });
   try {
     const page = await context.newPage();
-    await page.goto('http://127.0.0.1:4322/');
+    await page.goto('/');
     for (const [name] of destinations) {
       await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
     }
@@ -173,14 +163,20 @@ test('four projects give the first two previews more space across breakpoints', 
   test.skip(cards.length !== 4, 'Requires the four-project layout');
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [375, 680, 681, 900, 901, 1200, 1440]) {
+  for (const width of [320, 359, 360, 375, 680, 681, 900, 901, 1200, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const [first, second, third, fourth] = await page
       .locator('.well')
       .evaluateAll((wells) => wells.map((well) => well.getBoundingClientRect().toJSON()));
     if (width <= 680) {
       expect(Math.min(first.height, second.height)).toBeGreaterThan(Math.max(third.height, fourth.height));
-      expect(third.bottom).toBeLessThan(fourth.top);
+      if (width < 360) {
+        expect(third.bottom).toBeLessThan(fourth.top);
+      } else {
+        expect(third.top).toBe(fourth.top);
+        expect(third.width).toBeCloseTo(fourth.width, 0);
+        expect(third.right).toBeLessThan(fourth.left);
+      }
       continue;
     }
     expect(third.top).toBe(fourth.top);
@@ -215,6 +211,7 @@ for (const [width, height] of [
     for (const card of projects) {
       expect(card.height).toBeGreaterThanOrEqual(card.width / 2 - 0.5);
     }
+    if (projects.length === 4) await expect(page.locator('.bench')).toBeInViewport({ ratio: 1 });
     if (projects.length <= 2) {
       expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
       await expect(page.locator('.contact-grid')).toBeInViewport({ ratio: 1 });
@@ -222,159 +219,55 @@ for (const [width, height] of [
   });
 }
 
-test('project demos play on hover, stop on exit and respect preference changes', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+test('preloads match the responsive images on the first two cards', async ({ page }) => {
   await page.goto('/');
-  for (const { name, preview } of cards) {
-    if (!preview.video) continue;
-    const card = page.getByRole('link', { name, exact: true });
-    const video = card.locator('video');
-    await expect(video).toHaveAttribute('src', preview.video);
-    await expect(video).toHaveJSProperty('paused', true);
-    await card.hover();
-    await expect(video).toHaveCSS('opacity', '1');
-    await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0.3);
-    await page.mouse.move(0, 0);
-    await expect(video).toHaveJSProperty('paused', true);
-    await expect(video).toHaveCSS('opacity', '0');
-    await card.hover();
-    await expect(video).toHaveJSProperty('paused', false);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(video).toHaveJSProperty('paused', true);
-    await expect(video).toHaveCSS('opacity', '0');
-    await page.mouse.move(0, 0);
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-  }
-});
-
-test('a compartment lifts as a unit and keeps playing across its preview button', async ({ page }) => {
-  const project = cards.find(({ preview }) => preview.video);
-  test.skip(!project, 'Requires a project with a video');
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
-  const card = page.getByRole('link', { name: project.name, exact: true });
-  const button = page.getByRole('button', { name: 'Preview ' + project.title, exact: true });
-  const video = card.locator('video');
-  await card.hover();
-  await expect(video).toHaveCSS('opacity', '1');
-  const position = () =>
-    card.evaluate((el) => {
-      const slot = el.closest('.slot')!;
-      return {
-        lift: slot.getBoundingClientRect().top - el.getBoundingClientRect().top,
-        inset: slot.querySelector('.peek')!.getBoundingClientRect().top - el.getBoundingClientRect().top,
-      };
-    });
-  await expect.poll(position).toEqual({ lift: 4, inset: 17 });
-  const time = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
-  await button.hover();
-  await expect(video).toHaveJSProperty('paused', false);
-  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(time);
-  await button.click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(video).toHaveJSProperty('paused', true);
-  await page.keyboard.press('Escape');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await card.hover();
-  await expect.poll(position).toEqual({ lift: 0, inset: 17 });
-});
-
-test('a slow demo keeps the cover visible and falls back to the hover image on error', async ({ page }) => {
-  const project = cards.find(({ preview }) => preview.video && preview.hover);
-  test.skip(!project, 'Requires a project with both a demo and a hover image');
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  let holdRequest!: (route: Route) => void;
-  const pending = new Promise<Route>((resolve) => {
-    holdRequest = resolve;
-  });
-  await page.route('**' + project.preview.video, holdRequest);
-  await page.goto('/');
-  const card = page.getByRole('link', { name: project.name, exact: true });
-  await card.hover();
-  const route = await pending;
-  await expect(card.locator('video')).toHaveCSS('opacity', '0');
-  await expect(card.locator('.interaction')).toHaveCSS('opacity', '0');
-  await route.abort();
-  await expect(card.locator('.interaction')).toHaveCSS('opacity', '1');
-  await expect(card.locator('video')).toHaveJSProperty('paused', true);
-});
-
-test('touch screens defer hover images until keyboard focus needs one', async ({ browser }) => {
-  const project = cards.find(
-    ({ preview }) => preview.hover && preview.hover !== (preview.card ?? preview.image),
+  const covers = await page.locator('.well img:first-child').evaluateAll((images) =>
+    images.map((image) => ({
+      src: image.getAttribute('src'),
+      srcset: image.getAttribute('srcset'),
+      sizes: image.getAttribute('sizes'),
+      priority: image.getAttribute('fetchpriority'),
+    })),
   );
-  test.skip(!project, 'Requires a separate hover image');
-  const page = await browser.newPage({
-    hasTouch: true,
-    isMobile: true,
-    viewport: { width: 412, height: 823 },
-  });
-  try {
-    const requested = new Set<string>();
-    page.on('request', (request) => requested.add(new URL(request.url()).pathname));
-    await page.goto('/');
-    const card = page.getByRole('link', { name: project.name, exact: true });
-    await card
-      .locator('.well img')
-      .first()
-      .evaluate((img: HTMLImageElement) => img.decode());
-    await page.evaluate(async () => {
-      await document.fonts.ready;
+  const preloads = await page.locator('link[rel="preload"][as="image"]').evaluateAll((links) =>
+    links.map((link) => ({
+      src: link.getAttribute('href'),
+      srcset: link.getAttribute('imagesrcset'),
+      sizes: link.getAttribute('imagesizes'),
+      priority: link.getAttribute('fetchpriority'),
+    })),
+  );
+  expect(covers).toHaveLength(cards.length);
+  expect(preloads).toEqual(covers.slice(0, 2));
+  expect(covers.map(({ priority }) => priority)).toEqual(cards.map((_, i) => (i < 2 ? 'high' : 'low')));
+});
+
+test('phones preload just the Perable cover that fits their pixel density', async ({ browser }) => {
+  const original = '/previews/perable-card.webp';
+  const compact = '/previews/perable-compact.webp';
+  test.skip(!cards.slice(0, 2).some(({ preview }) => preview.card === original), 'Requires featured Perable');
+  for (const deviceScaleFactor of [2, 3]) {
+    const page = await browser.newPage({
+      isMobile: true,
+      hasTouch: true,
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor,
     });
-    expect(requested.has(project.preview.hover)).toBe(false);
-    await page.keyboard.press('Tab');
-    await card.focus();
-    await expect(card.locator('.interaction')).toBeVisible();
-    await expect.poll(() => requested.has(project.preview.hover)).toBe(true);
-    await card.locator('.interaction').evaluate((img: HTMLImageElement) => img.decode());
-  } finally {
-    await page.close();
-  }
-});
-
-test('project cards offer stills for reduced motion and keyboard focus', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  for (const { name, preview } of cards) {
-    const link = page.getByRole('link', { name, exact: true });
-    await expect(link.locator('.well img').first()).toHaveAttribute('src', preview.card ?? preview.image);
-    if (!preview.hover) continue;
-    const well = link.locator('.well');
-    const image = link.locator('.interaction');
-    await expect(image).toHaveAttribute('src', preview.hover);
-    await expect(image).toHaveCSS('opacity', '0');
-    await link.hover();
-    await expect(well).toHaveCSS('filter', 'none');
-    await expect(image).toHaveCSS('opacity', '1');
-    await image.evaluate((img: HTMLImageElement) => img.decode());
-    await page.mouse.move(0, 0);
-    await expect(well).toHaveCSS('filter', /grayscale\(0\.8\)/);
-    await expect(image).toHaveCSS('opacity', '0');
-    await page.keyboard.press('Tab');
-    await link.focus();
-    await expect(well).toHaveCSS('filter', 'none');
-    await expect(image).toHaveCSS('opacity', '1');
-    await page.keyboard.press('Tab');
-    await expect(image).toHaveCSS('opacity', '0');
-  }
-});
-
-test('project screenshots open independently and return keyboard focus', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('header a[href="/resume/"]')).toHaveCount(0);
-  for (const { url, title, action } of cards) {
-    const button = page.getByRole('button', { name: 'Preview ' + title, exact: true });
-    await button.press('Enter');
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('link')).toHaveAttribute('href', url);
-    await expect(dialog.getByRole('link')).toContainText(action === 'Try' ? 'Try demo' : action + ' app');
-    await expect
-      .poll(() => dialog.locator('img').evaluate((img) => (img as HTMLImageElement).naturalWidth))
-      .toBeGreaterThan(0);
-    await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
-    await expect(button).toBeFocused();
+    try {
+      const requests: string[] = [];
+      page.on('request', (request) => {
+        const path = new URL(request.url()).pathname;
+        if (path === original || path === compact) requests.push(path);
+      });
+      await page.goto('/');
+      const cover = page.locator(`img[src="${original}"]`);
+      await expect(cover).toHaveAttribute('srcset', new RegExp(compact));
+      await expect(cover).toHaveAttribute('sizes', /\S/);
+      await cover.evaluate((img: HTMLImageElement) => img.decode());
+      expect(requests).toEqual([deviceScaleFactor === 2 ? compact : original]);
+    } finally {
+      await page.close();
+    }
   }
 });
 
@@ -402,7 +295,6 @@ test('a narrow project card fits the title and arrow on one line', async ({ page
 });
 
 test('the introduction preserves intentional headline breaks on phones and desktops', async ({ page }) => {
-  const { heading } = parse(readFileSync('src/content/home.yml', 'utf8'));
   await page.goto('/');
   const title = page.locator('.introduction h1');
   await expect(title).toHaveText(heading);

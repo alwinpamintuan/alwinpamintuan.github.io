@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { content, routes } from '../support/content.ts';
+import { siteOrigin } from '../../src/lib/urls.ts';
 
 // Prevent broken deployed routes, assets, anchors, and local downloads.
 test('published pages and their local destinations resolve without script errors', async ({
@@ -9,8 +10,10 @@ test('published pages and their local destinations resolve without script errors
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  for (const route of routes) {
+  for (const route of ['/', ...routes]) {
     expect((await page.goto(route))?.ok(), route).toBeTruthy();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + route);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', siteOrigin + route);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     const destinations = await page
       .locator('a[href],img[src],link[rel="stylesheet"],script[src]')
@@ -41,8 +44,18 @@ test('published pages and their local destinations resolve without script errors
     'href',
     '/',
   );
-  for (const link of content.profile.links)
-    await expect(page.getByRole('link', { name: link.label, exact: true })).toHaveAttribute('href', link.url);
+  for (const name of ['Get in touch', 'Contact and profiles']) {
+    const contacts = page.getByRole('navigation', { name });
+    for (const link of content.profile.links)
+      await expect(contacts.getByRole('link', { name: link.label, exact: true })).toHaveAttribute(
+        'href',
+        link.url,
+      );
+    await expect(contacts.getByRole('link', { name: 'Email' })).toHaveAttribute(
+      'href',
+      'mailto:' + content.profile.email,
+    );
+  }
   for (const credential of content.certifications)
     if (credential.credentialUrl) {
       await expect(
@@ -86,13 +99,15 @@ test('career details and downloads remain available without JavaScript', async (
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const page = await context.newPage();
-    await page.goto('http://127.0.0.1:4322/resume/');
+    await page.goto('/resume/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(content.profile.summary);
     await expect(page.locator('.profile-line')).toContainText(content.profile.title);
     if (content.profile.introLocation)
       await expect(page.locator('.profile-line')).toContainText(content.profile.introLocation);
     for (const job of content.experience) await expect(page.getByRole('main')).toContainText(job.company);
-    await expect(page.getByRole('link', { name: 'Download résumé' })).toBeVisible();
+    const primary = page.getByRole('link', { name: 'Download PDF' });
+    await expect(primary).toBeVisible();
+    await expect(primary).toHaveAttribute('href', /\.pdf$/);
     await page.locator('.formats summary').click();
     await expect(page.getByRole('link', { name: /Word/ })).toHaveAttribute('href', /\.docx$/);
   } finally {
@@ -108,7 +123,7 @@ test('skip link enters the content and printing exposes a conventional résumé'
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeInViewport();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Download résumé' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Download PDF' })).toBeFocused();
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.hero')).toBeHidden();
   await expect(page.getByRole('contentinfo')).toBeHidden();

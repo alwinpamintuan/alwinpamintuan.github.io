@@ -5,6 +5,8 @@ import { resolve, sep, extname } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { siteBase } from '../src/lib/urls.ts';
 
+export const testPort = 4322;
+
 /** Local artifact server used by exports and audits, never deployed. */
 export async function serveDist(port = 0, directory = 'dist') {
   const root = resolve(directory);
@@ -59,6 +61,10 @@ export async function serveDist(port = 0, directory = 'dist') {
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}${siteBase.slice(0, -1)}`,
     close: () =>
-      new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve()))),
+      new Promise<void>((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+        // Browser preconnections can outlive a fixture even after all its requests finish.
+        server.closeAllConnections();
+      }),
   };
 }

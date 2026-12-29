@@ -5,6 +5,7 @@ import config from '../../astro.config.mjs';
 export default {
   ...config,
   vite: {
+    ...config.vite,
     resolve: {
       alias: { '../data/projects': fileURLToPath(new URL('./projects.ts', import.meta.url)) },
     },

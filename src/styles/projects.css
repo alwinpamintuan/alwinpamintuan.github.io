@@ -1,395 +1,66 @@
+@import './projects/introduction.css';
+@import './projects/cards.css';
+@import './projects/preview.css';
+
+/* Keep the reserved scrollbar gutter in the same light as the backdrop. */
+html:has(.projects) {
+  background: var(--paper);
+}
+html:has(.snapshot:popover-open) {
+  overflow: hidden;
+  background: color-mix(in srgb, #0e1015 72%, var(--paper));
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-input='pointer']:has(.projects) {
+    transition: background-color var(--motion-panel) ease;
+  }
+}
 .projects {
-  --sans: ProjectInter, 'Inter', sans-serif;
-  --mono: ProjectClock, 'IBM Plex Mono', ui-monospace, monospace;
+  min-height: 100svh;
 }
 .bench {
-  --rim: 13px;
-  --corner: 20px;
-  --lip: light-dark(#fffefbbd, #ffffff21);
+  container: bench / inline-size;
+  --corner: 17px;
+  --bezel: 7px;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 10px;
-  padding: var(--rim);
-  border: 1px solid light-dark(#cdc9be, #181817);
-  border-radius: calc(var(--corner) + var(--rim) + 1px);
-  background: linear-gradient(155deg, light-dark(#edeadf, #454540), light-dark(#dfdbcf, #393935));
+  gap: 13px;
+  padding: var(--panel-rim) var(--panel-rim) calc(var(--panel-rim) + 2px);
+  border-radius: calc(var(--corner) + var(--panel-rim));
+  background: linear-gradient(152deg, light-dark(#e5e3db, #424347), light-dark(#d2d0c8, #292a2c));
   box-shadow:
-    inset 0 1px 1px var(--lip),
-    inset 0 -2px 4px light-dark(#594a3019, #11110e45),
-    0 1px 1px light-dark(#847c6552, #131311),
-    0 4px 8px -4px light-dark(#4e49351f, #0004),
-    0 18px 32px -18px light-dark(#3b32262e, #0006);
-}
-.slot {
-  position: relative;
-  container-type: inline-size;
-  min-height: clamp(232px, calc(44svh - 77px), 334px);
-  --lift: 0px;
-  --lift-time: var(--motion-settle);
+    inset 0 2px 2px var(--lip),
+    inset 0 -2px 3px light-dark(#504c3526, #0005),
+    0 0 0 1px light-dark(#b8b6ad, #101113),
+    0 3px 0 light-dark(#bcbab1, #111214),
+    0 6px 7px -3px #14110940,
+    0 22px 42px -20px #1f1b0e47;
 }
 .bench > * {
   grid-column: span var(--span);
   min-width: 0;
-}
-/* The recess stays in the tray when the card and preview button lift. */
-.slot,
-.introduction {
   border-radius: var(--corner);
-  --recess: 0 -1px 2px light-dark(#3e352b27, #0005), 0 1px 1px var(--lip);
-  box-shadow: var(--recess);
+  container-type: inline-size;
 }
+.slot {
+  position: relative;
+  min-height: clamp(232px, calc(42svh - 66px), 332px);
+  box-shadow:
+    0 -1px 2px light-dark(#35342c3b, #0007),
+    0 2px 2px var(--lip);
+  --lift: 0px;
+  --lift-time: var(--motion-settle);
+}
+/* The recess stays in the tray when the card and preview key lift. */
 .slot::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: light-dark(#cbc6b9, #22221e);
-  box-shadow: inset 0 2px 6px light-dark(#4b402f42, #0009);
+  background: light-dark(#b9b7af, #171719);
+  box-shadow: inset 0 2px 5px light-dark(#4b402f4a, #0009);
 }
-.frame,
-.introduction {
-  border: 1px solid light-dark(#312d231f, #171714b3);
-  --bevel: inset 0 1px 1px light-dark(#fffc, #ffffff10), inset 0 -1px 2px light-dark(#65563b0d, #0002);
-  box-shadow: var(--bevel);
-}
-.introduction {
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: clamp(22px, 2.25vw, 32px);
-  background: linear-gradient(145deg, light-dark(#f8f6ef, #343431), light-dark(#efebe1, #2b2b28));
-  box-shadow: var(--bevel), var(--recess);
-}
-.introduction h1 {
-  margin-top: clamp(0px, 15cqi - 34px, 12px);
-  font-size: clamp(20px, 12.1cqi, 37px);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.044em;
-  white-space: pre-line;
-  text-wrap: wrap;
-}
-.introduction p {
-  text-wrap: balance;
-  margin-block: clamp(12px, 4.6cqi, 18px) 24px;
-  max-width: 28ch;
-  color: var(--muted);
-  font-size: clamp(14px, 5.4cqi, 16px);
-  line-height: 1.5;
-  letter-spacing: -0.012em;
-}
-.location {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  align-self: stretch;
-  margin-top: auto;
-  padding-top: 16px;
-  border-top: 1px solid light-dark(#2723131c, #ffffff20);
-  color: var(--muted);
-  font: 500 13px/1.4 var(--sans);
-  letter-spacing: -0.01em;
-}
-.location time {
-  margin-left: auto;
-  color: var(--ink);
-  font: 400 14px/1.25 var(--mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.015em;
-  white-space: nowrap;
-}
-@container (width < 240px) {
-  .location {
-    font-size: 12px;
-    gap: 4px;
-  }
-  .location time {
-    font-size: 12px;
-  }
-}
-@container (width < 220px) {
-  .location svg {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .rolling-digit {
-    display: inline-grid;
-    overflow: hidden;
-    vertical-align: bottom;
-  }
-  .rolling-digit::before,
-  .rolling-digit > span {
-    grid-area: 1/1;
-    animation: minute-roll 240ms var(--ease) var(--digit-delay) backwards;
-  }
-  .rolling-digit::before {
-    content: attr(data-before);
-    position: relative;
-    top: -100%;
-  }
-}
-@keyframes minute-roll {
-  from {
-    transform: translateY(100%);
-  }
-}
-.frame {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 7px;
-  text-decoration: none;
-  border-radius: inherit;
-  min-height: 50cqi; /* At least half the width of this project's grid slot. */
-  background: linear-gradient(155deg, light-dark(#fcfbf6, #323230), light-dark(#f7f5ee, #2a2a28));
-  position: relative;
-  translate: 0 var(--lift);
-  touch-action: manipulation;
-}
-.frame::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow:
-    0 2px 1px light-dark(#c9c5ba, #20201e),
-    0 5px 6px -2px light-dark(#382e1f55, #0009),
-    0 12px 20px -9px light-dark(#33271740, #0009);
-  opacity: 0;
-}
-.frame:focus-visible {
-  outline-offset: 3px;
-}
-.caption > div {
-  display: contents;
-}
-.well {
-  flex: 1;
-  position: relative;
-  overflow: hidden;
-  border-radius: calc(var(--corner) - 8px);
-  background: var(--surface-muted);
-  min-height: 132px;
-}
-.well::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 1px 4px #0000000d;
-  pointer-events: none;
-}
-.well > * {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-/* Give each cover, hover still and video the same framing. */
-.well.cropped:not(.inset) > * {
-  object-fit: cover;
-}
-.well.cropped.inset > * {
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 96%;
-  margin: auto;
-  mask-image: linear-gradient(to right, transparent, #000 6% 94%, transparent);
-}
-/* Leave the torn edge of the receipt visible. Keep only the headline on the cover. */
-.well.cropped[data-project='perable'] > * {
-  top: 50%;
-  bottom: auto;
-  translate: 0 -55.5%;
-  max-height: 108%;
-}
-.well.cropped[data-project='perable'] > img:first-child {
-  mask-image:
-    linear-gradient(to right, transparent, #000 5% 95%, transparent),
-    linear-gradient(#000 60%, transparent 63%), linear-gradient(to right, transparent 33%, #000 40%);
-  mask-composite: intersect, add;
-}
-.well[data-project='io'] {
-  isolation: isolate;
-}
-/* The workstation cover crops horizontally, so the mark scales with its height. */
-.well[data-project='io']::before {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  z-index: 1;
-  height: 34%;
-  aspect-ratio: 1;
-  left: 50%;
-  top: 35.6%;
-  transform: translate(-60%, -50%) skewY(4deg) scaleX(0.94);
-  background:
-    url('/previews/io-mark.svg') center / 39% no-repeat,
-    radial-gradient(closest-side, #a6cbff40, transparent);
-  opacity: 0.78;
-}
-.well[data-project='io'] :is(.interaction, video) {
-  z-index: 2;
-}
-.well[data-project='io']::after {
-  z-index: 3;
-  background: radial-gradient(ellipse 66% 110%, transparent 10%, light-dark(#18181a29, #18181a47));
-}
-.well[data-project='raffler'] {
-  container-type: size;
-}
-.well.cropped[data-project='raffler'] > * {
-  max-height: 100%;
-  mask-image:
-    linear-gradient(to right, transparent, #000 6% 94%, transparent),
-    linear-gradient(transparent, #000 5% 95%, transparent);
-  mask-composite: intersect;
-}
-/* On short cards the top row of names sits beside the preview button. */
-@container (height < 205px) {
-  .well.cropped[data-project='raffler'] > * {
-    max-width: min(100%, calc(125% - 116px));
-  }
-}
-/* On compact cards frame the draw itself. The full preview still shows all names. */
-@container (aspect-ratio < 8/5) {
-  .well.cropped[data-project='raffler'] > * {
-    inset-inline: -50%;
-    max-width: 160%;
-    mask-image:
-      linear-gradient(to right, transparent 22%, #000 27% 73%, transparent 78%),
-      linear-gradient(transparent, #000 5% 95%, transparent);
-  }
-}
-.slot:first-of-type .well {
-  min-height: clamp(144px, 40cqi, 300px);
-}
-.interaction,
-.well video {
-  opacity: 0;
-}
-/* On touch screens the lazy hover still is only needed for keyboard focus. */
-@media (hover: none) {
-  .frame:not(:focus-visible) .interaction {
-    display: none;
-  }
-}
-.frame:focus-visible .interaction {
-  opacity: 1;
-}
-@media (hover: hover) and (pointer: fine) {
-  .well {
-    filter: grayscale(80%) contrast(0.94);
-  }
-  .slot:is(:hover, :focus-within) .well {
-    filter: none;
-  }
-  .frame:hover:not(.previewing) .interaction {
-    opacity: 1;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .well {
-      transition: filter var(--motion-panel) var(--ease);
-    }
-    .interaction,
-    .well video {
-      transition: opacity var(--motion-release) ease-out;
-    }
-    .frame.playing video {
-      opacity: 1;
-      transition-duration: var(--motion-color);
-    }
-  }
-}
-/* Give the title its natural width while reserving room for the arrow. */
-.caption {
-  display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(18px, 1fr);
-  align-items: center;
-  gap: 0 12px;
-  padding: 13px 14px 8px;
-}
-.caption h2 {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-}
-.caption p {
-  grid-column: 1/-1;
-  grid-row: 2;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  color: color-mix(in srgb, var(--muted) 94%, var(--paper));
-  font-size: 14px;
-  line-height: 1.45;
-  margin-top: 5px;
-}
-.open-arrow {
-  justify-self: end;
-  color: color-mix(in srgb, var(--ink) 68%, var(--muted));
-}
-@container (width < 220px) {
-  .caption {
-    padding-inline: 8px;
-    column-gap: 6px;
-  }
-  .caption h2 {
-    font-size: clamp(16px, 9cqi, 20px);
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .frame:hover {
-    color: var(--ink);
-  }
-  .frame:hover .open-arrow {
-    color: var(--accent);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .slot:hover {
-      --lift: -4px;
-      z-index: 1;
-    }
-    .frame::before {
-      transition: opacity var(--lift-time) var(--ease);
-    }
-    .slot:hover .frame::before {
-      opacity: 1;
-    }
-    /* Keep the bottom edge clickable as the face moves up. */
-    .slot:hover .frame::after {
-      content: '';
-      position: absolute;
-      inset: 100% 0 auto;
-      height: 5px;
-    }
-    .open-arrow {
-      transition:
-        color var(--motion-color) ease,
-        transform var(--motion-panel) var(--ease);
-    }
-    .frame:hover .open-arrow {
-      transform: translate(2px, -1px);
-    }
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .frame {
-    transition: translate var(--lift-time) var(--ease);
-  }
-  .slot:has(.frame:active:not(:focus-visible)) {
-    --lift: 1px;
-    --lift-time: var(--motion-release);
-  }
-  .frame:active:not(:focus-visible)::before {
-    opacity: 0;
-  }
-}
+
 @media (min-width: 901px) {
   .projects .shell {
     min-height: 100svh;
@@ -399,17 +70,24 @@
   .projects main {
     margin-block: auto;
   }
-}
-/* Reserve two lines across the row while the quarter-width captions wrap. */
-@media (901px <= width < 1240px) {
-  .four-projects .slot:not(:first-of-type) .caption p {
-    min-height: 2lh;
+  /* Reserve a second line relative to the reader's text size. */
+  @container bench (width < 67.5rem) {
+    .four-projects .slot:not(:first-of-type) .caption p {
+      min-height: 2lh;
+    }
   }
-  .four-projects .caption h2 {
-    line-height: 24px;
+  /* With enlarged text, captions can exceed two lines even in the desktop grid. */
+  @container bench (width < 46rem) {
+    .four-projects .slot:not(:first-of-type) .well {
+      flex: none;
+      min-height: clamp(132px, 18svh, 184px);
+    }
   }
 }
 @media (max-width: 900px) {
+  .introduction h1 {
+    margin-top: clamp(var(--space-4), 8cqi, var(--space-8));
+  }
   .slot:first-of-type .well {
     min-height: clamp(140px, 50cqi, 250px);
   }
@@ -428,18 +106,26 @@
     grid-column: 1/-1;
   }
 }
+/* Let extra caption lines grow the row below both titles, keeping the images level. */
+@media (360px <= width <= 900px) {
+  .four-projects .slot:nth-of-type(n + 3) .well {
+    flex: none;
+    min-height: max(132px, 46cqi);
+  }
+}
 @media (max-width: 680px) {
   .bench {
-    --rim: 9px;
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    gap: 10px;
   }
   .introduction {
-    padding: min(6vw, 22px);
+    padding-block: var(--space-5);
   }
   .introduction h1 {
-    margin-top: 0;
-    font-size: min(11.7cqi, 33px);
+    margin-top: var(--space-4);
+  }
+  .introduction p {
+    margin-block: var(--space-3) var(--space-5);
   }
   .slot {
     min-height: 0;
@@ -451,9 +137,29 @@
     min-height: clamp(160px, 49vw, 250px);
   }
   .caption {
-    padding-inline: 9px;
+    padding: var(--space-3) calc(var(--panel-padding) - var(--bezel)) 9px;
   }
   .caption p {
-    font-size: 13px;
+    margin-top: var(--space-1);
+  }
+}
+/* The two featured projects keep the full width. Pair the smaller tools
+   when there's room for two readable captions and separate touch targets. */
+@media (360px <= width <= 680px) {
+  .four-projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .four-projects .introduction,
+  .four-projects .slot:first-of-type {
+    grid-column: 1/-1;
+  }
+  .four-projects .slot:nth-of-type(n + 3) .well {
+    min-height: clamp(116px, 31vw, 160px);
+  }
+  .four-projects .slot:nth-of-type(n + 3) .caption {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .four-projects .slot:nth-of-type(n + 3) .caption p {
+    text-wrap: pretty;
   }
 }

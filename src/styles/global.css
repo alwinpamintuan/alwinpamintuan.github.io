@@ -17,7 +17,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 16px/1.65 var(--sans);
+  font: var(--type-body);
 }
 a {
   color: inherit;
@@ -35,7 +35,12 @@ button {
     color var(--motion-color) ease,
     background-color var(--motion-color) ease;
 }
-html[data-input='keyboard'] :is(a, button, summary, .hero-actions),
+html[data-switching-theme],
+html[data-switching-theme] :is(a, button, summary, .open-arrow) {
+  transition-property: transform, translate !important;
+}
+html[data-input='keyboard'] :is(a, button, summary, .hero-actions, .interaction, .well video, .open-arrow),
+html[data-input='keyboard'] :is(a, summary) :is(svg, path),
 html[data-input='keyboard'] .header-nav a::after,
 html[data-input='keyboard'] .theme-track::before,
 html[data-input='keyboard'] .formats :is(div, svg) {
@@ -88,7 +93,7 @@ h4 {
   padding: 8px 24px;
   text-align: center;
   border-bottom: 1px solid var(--line);
-  font: 13px/1.5 var(--mono);
+  font: var(--type-detail);
   color: var(--muted);
 }
 .sample-dot {

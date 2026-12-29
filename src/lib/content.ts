@@ -215,6 +215,7 @@ export const contentSchema = z
   });
 
 export type Resume = z.infer<typeof contentSchema>;
+export type Certification = Resume['certifications'][number];
 export type Work = Resume['work'][number];
 export type ExportProfile = Resume['exports']['profiles'][number];
 export type SectionId = (typeof sections)[number];
@@ -238,6 +239,13 @@ export function displayDate(value: string): string {
   if (value === 'Present') return value;
   const [year, month] = value.split('-');
   return `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(month) - 1]} ${year}`;
+}
+
+export function credentialDates({ issued, expires }: Certification): string[] {
+  const dates = [];
+  if (issued) dates.push(`Issued ${displayDate(issued)}`);
+  if (expires) dates.push(`Expires ${displayDate(expires)}`);
+  return dates;
 }
 
 export function workHref(work: Work): string | undefined {

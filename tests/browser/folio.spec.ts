@@ -5,6 +5,21 @@ async function openSections(page: Page) {
     await page.getByLabel('Page sections', { exact: true }).click();
 }
 
+test('the résumé headline scales continuously through the layout changes', async ({ page }) => {
+  await page.goto('/resume/');
+  await page.evaluate(() => document.fonts.ready);
+  const headline = page.getByRole('heading', { level: 1 });
+  let lastSize = 32;
+  for (const width of [320, 390, 605, 606, 800, 826, 938, 939, 1063, 1440]) {
+    await page.setViewportSize({ width, height: 886 });
+    const size = await headline.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(size, String(width)).toBeGreaterThanOrEqual(lastSize);
+    expect(size).toBeLessThanOrEqual(40);
+    lastSize = size;
+  }
+  expect(lastSize).toBe(40);
+});
+
 // Prevent navigation hiding its target behind the header or leaving keyboard focus trapped.
 for (const width of [375, 1440])
   test(`section navigation reaches readable targets at ${width}px`, async ({ page }) => {
@@ -83,7 +98,7 @@ test('compact section menu works without JavaScript', async ({ browser }) => {
   });
   try {
     const page = await context.newPage();
-    await page.goto('http://127.0.0.1:4322/resume/');
+    await page.goto('/resume/');
     await page.getByLabel('Page sections', { exact: true }).click();
     await page
       .getByRole('navigation', { name: 'On this page' })

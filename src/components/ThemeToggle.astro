@@ -12,7 +12,7 @@
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.5"
+    stroke-width="1.8"
     stroke-linecap="round"
     aria-hidden="true"
   >
@@ -24,12 +24,13 @@
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.5"
+    stroke-width="1.8"
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"
   >
-    <path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" />
+    <!-- Balance the crescent's heavier lower-left edge within its cell. -->
+    <path transform="translate(1 -1)" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" />
   </svg>
 </button>
 <script>
@@ -39,19 +40,26 @@
     const system = matchMedia('(prefers-color-scheme: dark)');
     let preference = root.dataset.themePreference ?? 'system';
     const valid = (value: string | null) => (value === 'light' || value === 'dark' ? value : 'system');
-    const apply = (value: string) => {
-      preference = valid(value);
-      if (preference === 'system') delete root.dataset.theme;
-      else root.dataset.theme = preference;
+    const syncToggle = () => {
       const dark = preference === 'dark' || (preference === 'system' && system.matches);
       control.dataset.dark = String(dark);
       control.setAttribute('aria-checked', String(dark));
       control.title = `Switch to ${dark ? 'light' : 'dark'} mode`;
+    };
+    const apply = (value: string) => {
+      // Switch the ink and paper in one paint. The raised key still slides independently.
+      root.setAttribute('data-switching-theme', '');
+      preference = valid(value);
+      if (preference === 'system') delete root.dataset.theme;
+      else root.dataset.theme = preference;
+      syncToggle();
       document
         .querySelector('meta[name="theme-color"]')
         ?.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim());
+      requestAnimationFrame(() => root.removeAttribute('data-switching-theme'));
     };
-    apply(preference);
+    // The head script already set the initial theme and browser color before paint.
+    syncToggle();
     control.hidden = false;
     control.addEventListener('click', () => {
       apply(control.dataset.dark === 'true' ? 'light' : 'dark');

@@ -1,4 +1,4 @@
-import { displayDate, sectionVisible, type ExportProfile, type Resume } from './content.ts';
+import { credentialDates, displayDate, sectionVisible, type ExportProfile, type Resume } from './content.ts';
 import { sitePath } from './urls.ts';
 
 export function defaultProfile(data: Resume): ExportProfile {
@@ -35,12 +35,15 @@ export function resumeDocumentIdentity(profile: Resume['profile']) {
   };
 }
 
+interface ResumeBlock {
+  heading: string;
+  paragraphs: ResumeParagraph[];
+  employers?: ResumeEmployer[];
+}
+
 /** A conventional document model shared by the print view and Word exporter. */
-export function resumeBlocks(
-  data: Resume,
-  profile: ExportProfile,
-): { heading: string; paragraphs: ResumeParagraph[]; employers?: ResumeEmployer[] }[] {
-  const blocks: ReturnType<typeof resumeBlocks> = [];
+export function resumeBlocks(data: Resume, profile: ExportProfile): ResumeBlock[] {
+  const blocks: ResumeBlock[] = [];
   if (sectionVisible(data, 'experience') && data.experience.length) {
     const employers: ResumeEmployer[] = data.experience.map((job) => ({
       name: job.company,
@@ -92,11 +95,7 @@ export function resumeBlocks(
     blocks.push({
       heading: 'Certifications',
       paragraphs: certifications.flatMap((item) => {
-        const detail = [
-          !item.name.startsWith(`${item.issuer} `) && item.issuer,
-          item.issued && `Issued ${displayDate(item.issued)}`,
-          item.expires && `Expires ${displayDate(item.expires)}`,
-        ]
+        const detail = [!item.name.startsWith(`${item.issuer} `) && item.issuer, ...credentialDates(item)]
           .filter(Boolean)
           .join(' - ');
         return [

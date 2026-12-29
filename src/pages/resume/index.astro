@@ -1,60 +1,29 @@
 ---
 import SiteBridge from '../../components/SiteBridge.astro';
-import Layout from '../../layouts/Layout.astro';
-import '../../styles/resume.css';
+import ResumeHero from '../../components/ResumeHero.astro';
+import Certification from '../../components/Certification.astro';
+import ResumeLayout from '../../layouts/ResumeLayout.astro';
 import ResumeDocument from '../../components/ResumeDocument.astro';
 import Experience from '../../components/Experience.astro';
-import SelectedWork from '../../components/SelectedWork.astro';
+import WorkEntry from '../../components/WorkEntry.astro';
 import Skills from '../../components/Skills.astro';
-import { loadContent, displayDate, workHref } from '../../lib/content';
-import { defaultProfile, downloadPath } from '../../lib/resume-document';
+import { loadContent } from '../../lib/content';
+import { defaultProfile } from '../../lib/resume-document';
+import '../../styles/resume/sections.css';
+
 const content = loadContent();
-const location = content.profile.introLocation ?? content.profile.location;
-const selected = content.work.filter((item) => item.visible && item.placement === 'selected');
-const other = content.work.filter((item) => item.visible && item.placement === 'other');
-const populated = {
-  experience: content.experience.length,
-  selected: selected.length,
-  other: other.length,
-  expertise: content.expertise.length,
-  certifications: content.certifications.length,
-  principles: content.principles.length,
-  education: content.education.length,
+const visibleWork = content.work.filter((work) => work.visible);
+const rows = {
+  ...content,
+  selected: visibleWork.filter((work) => work.placement === 'selected'),
+  other: visibleWork.filter((work) => work.placement === 'other'),
 };
-const sections = content.sections.filter((section) => section.visible && populated[section.id] > 0);
+const sections = content.sections.filter(({ id, visible }) => visible && rows[id].length > 0);
 ---
 
-<Layout content={content} sections={sections}>
-  <main id="main" class="portfolio-main">
-    <section class="hero" id="top" aria-labelledby="intro-title">
-      <div class="hero-title">
-        <h1 id="intro-title">{content.profile.summary}</h1>
-        <p class="profile-line">
-          <strong>{content.profile.title}</strong>
-          {location && <> based in {location}.</>}
-        </p>
-      </div>
-      <div class="hero-actions">
-        <a class="primary-action" href={downloadPath(content, 'pdf')} download>
-          Download résumé <span aria-hidden="true">↓</span>
-        </a>
-        <details class="formats">
-          <summary aria-label="Download formats">
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
-            </svg>
-          </summary>
-          <div>
-            <a href={downloadPath(content, 'pdf')} download>
-              PDF <small>.pdf</small>
-            </a>
-            <a href={downloadPath(content, 'docx')} download>
-              Word <small>.docx</small>
-            </a>
-          </div>
-        </details>
-      </div>
-    </section>
+<ResumeLayout content={content} sections={sections}>
+  <main id="main" tabindex="-1" class="portfolio-main">
+    <ResumeHero content={content} />
     {sections.map((section) => (
       <section
         class:list={['resume-section', 'portfolio-section', `section-${section.id}`]}
@@ -66,49 +35,11 @@ const sections = content.sections.filter((section) => section.visible && populat
         </div>
         <div class="section-content">
           {section.id === 'experience' && content.experience.map((job) => <Experience job={job} />)}
-          {section.id === 'selected' && selected.map((work) => <SelectedWork work={work} />)}
-          {section.id === 'other' &&
-            other.map((work) => {
-              const href = workHref(work);
-              return (
-                <article class="other-work" id={work.id}>
-                  <div>
-                    <h3>
-                      {href ? (
-                        <a href={href}>
-                          {work.title} <span aria-hidden="true">↗</span>
-                        </a>
-                      ) : (
-                        work.title
-                      )}
-                    </h3>
-                    <p>{work.summary}</p>
-                  </div>
-                  <span class="meta">{work.year}</span>
-                </article>
-              );
-            })}
+          {(section.id === 'selected' || section.id === 'other') &&
+            rows[section.id].map((work) => <WorkEntry work={work} />)}
           {section.id === 'expertise' && <Skills content={content} />}
           {section.id === 'certifications' &&
-            content.certifications.map((item) => (
-              <article class="certification">
-                <h3>{item.name}</h3>
-                <p>{item.issuer}</p>
-                {(item.issued || item.expires) && (
-                  <p class="meta">
-                    {item.issued && <>Issued {displayDate(item.issued)}</>}
-                    {item.issued && item.expires && ' · '}
-                    {item.expires && <>Expires {displayDate(item.expires)}</>}
-                  </p>
-                )}
-                {item.credentialUrl && (
-                  <a class="text-link" href={item.credentialUrl}>
-                    View credential <span aria-hidden="true">↗</span>
-                    <span class="visually-hidden"> for {item.name}</span>
-                  </a>
-                )}
-              </article>
-            ))}
+            content.certifications.map((item) => <Certification item={item} />)}
           {section.id === 'principles' && (
             <div class="principles">
               {content.principles.map((item) => (
@@ -143,21 +74,4 @@ const sections = content.sections.filter((section) => section.visible && populat
       <ResumeDocument content={content} profile={defaultProfile(content)} />
     </div>
   </main>
-</Layout>
-
-<script>
-  const formats = document.querySelector<HTMLDetailsElement>('.formats')!;
-  document.addEventListener('click', (event) => {
-    if (event.target instanceof Element && (!formats.contains(event.target) || event.target.closest('a')))
-      formats.open = false;
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && formats.open) {
-      formats.open = false;
-      formats.querySelector('summary')?.focus();
-    }
-  });
-  formats.addEventListener('focusout', (event) => {
-    if (event.relatedTarget instanceof Node && !formats.contains(event.relatedTarget)) formats.open = false;
-  });
-</script>
+</ResumeLayout>
