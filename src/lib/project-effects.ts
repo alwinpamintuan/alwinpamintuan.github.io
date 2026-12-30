@@ -31,7 +31,7 @@ export async function projectEffects(ids: string[]) {
   if (ids.includes('perable')) {
     // Fade the copy below the headline without clipping the receipt on the right.
     effects['perable-mask'] = await gradient(200, 200, (x, y) => {
-      const lowerLeft = clamp((y - 0.6) / 0.03) * clamp((0.4 - x) / 0.07);
+      const lowerLeft = clamp((y - 0.6) / 0.03) * clamp((0.45 - x) / 0.07);
       return edge(x, 0.05) * (1 - lowerLeft);
     });
   }
