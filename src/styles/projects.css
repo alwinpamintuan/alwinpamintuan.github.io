@@ -61,6 +61,10 @@ html:has(.snapshot:popover-open) {
   box-shadow: inset 0 2px 5px light-dark(#4b402f4a, #0009);
 }
 
+/* Keep the wide previews in frame even on short screens. */
+.five-projects .slot:is(:nth-of-type(2), :nth-of-type(5)) .well {
+  min-height: max(140px, 41cqi);
+}
 @media (min-width: 901px) {
   .projects .shell {
     min-height: 100svh;
@@ -72,13 +76,13 @@ html:has(.snapshot:popover-open) {
   }
   /* Reserve a second line relative to the reader's text size. */
   @container bench (width < 67.5rem) {
-    .four-projects .slot:not(:first-of-type) .caption p {
+    .paired-tools .slot:not(:first-of-type) .caption p {
       min-height: 2lh;
     }
   }
   /* With enlarged text, captions can exceed two lines even in the desktop grid. */
   @container bench (width < 46rem) {
-    .four-projects .slot:not(:first-of-type) .well {
+    .paired-tools .slot:not(:first-of-type) .well {
       flex: none;
       min-height: clamp(132px, 18svh, 184px);
     }
@@ -100,15 +104,16 @@ html:has(.snapshot:popover-open) {
   .bench > * {
     grid-column: span 1;
   }
-  /* With four projects, widen the second project instead of the last one. */
-  .bench:not(.four-projects) > :last-child:nth-child(odd),
-  .four-projects > .slot:nth-of-type(2) {
+  /* Keep the smaller tools together and let an optional fifth project close the row. */
+  .bench:not(.paired-tools) > :last-child:nth-child(odd),
+  .paired-tools > .slot:nth-of-type(2),
+  .paired-tools > .slot:nth-of-type(5) {
     grid-column: 1/-1;
   }
 }
 /* Let extra caption lines grow the row below both titles, keeping the images level. */
 @media (360px <= width <= 900px) {
-  .four-projects .slot:nth-of-type(n + 3) .well {
+  .paired-tools .slot:is(:nth-of-type(3), :nth-of-type(4)) .well {
     flex: none;
     min-height: max(132px, 46cqi);
   }
@@ -133,7 +138,7 @@ html:has(.snapshot:popover-open) {
   .well {
     min-height: clamp(140px, 40vw, 205px);
   }
-  .four-projects .slot:nth-of-type(-n + 2) .well {
+  .paired-tools .slot:nth-of-type(-n + 2) .well {
     min-height: clamp(160px, 49vw, 250px);
   }
   .caption {
@@ -146,20 +151,20 @@ html:has(.snapshot:popover-open) {
 /* The two featured projects keep the full width. Pair the smaller tools
    when there's room for two readable captions and separate touch targets. */
 @media (360px <= width <= 680px) {
-  .four-projects {
+  .paired-tools {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .four-projects .introduction,
-  .four-projects .slot:first-of-type {
+  .paired-tools .introduction,
+  .paired-tools .slot:first-of-type {
     grid-column: 1/-1;
   }
-  .four-projects .slot:nth-of-type(n + 3) .well {
+  .paired-tools .slot:is(:nth-of-type(3), :nth-of-type(4)) .well {
     min-height: clamp(116px, 31vw, 160px);
   }
-  .four-projects .slot:nth-of-type(n + 3) .caption {
+  .paired-tools .slot:is(:nth-of-type(3), :nth-of-type(4)) .caption {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .four-projects .slot:nth-of-type(n + 3) .caption p {
+  .paired-tools .slot:is(:nth-of-type(3), :nth-of-type(4)) .caption p {
     text-wrap: pretty;
   }
 }

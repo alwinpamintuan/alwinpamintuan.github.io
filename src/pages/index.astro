@@ -48,7 +48,12 @@ const fonts = await projectFonts(
     <style is:inline set:html={fonts + effects} />
   </Fragment>
   <main id="main" tabindex="-1">
-    <div class:list={['bench', { 'four-projects': projectCards.length === 4 }]}>
+    <div
+      class:list={[
+        'bench',
+        { 'paired-tools': [4, 5].includes(projectCards.length), 'five-projects': projectCards.length === 5 },
+      ]}
+    >
       <section class="introduction" style={{ '--span': spans[0] }}>
         <div class="grille" aria-hidden="true"></div>
         <h1>{home.heading}</h1>

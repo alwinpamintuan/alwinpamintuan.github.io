@@ -108,7 +108,7 @@ The [résumé guide](docs/content-guide.md) includes examples for [promotions](d
 
 Manual screenshots are enough for a new project. Automated capture is optional and overwrites the configured preview files.
 
-Run `npm run capture:previews` to refresh all demos or `npm run capture:previews -- qr-snip` to refresh one project by filename stem. The [capture script](scripts/capture-previews.ts) opens each public URL in a fresh Playwright session, tests keys in I/O, draws a winner from Raffler’s sample names, scrolls through Perable’s introduction with the Philippine locale and replays QR Snip’s sample scan. The winner can change between runs. It uses Playwright’s FFmpeg to encode the clips. Set `FFMPEG_PATH` to use another installation. Review the WebP and WebM files in `public/previews/` before committing them. Builds and visitors use those local files and never run the capture script.
+Run `npm run capture:previews` to refresh all demos or `npm run capture:previews -- qr-snip` to refresh one project by filename stem. The [capture script](scripts/capture-previews.ts) opens each public URL in a fresh Playwright session, tests keys in I/O, draws a winner from Raffler’s sample names, scrolls through Perable’s introduction with the Philippine locale, replays QR Snip’s sample scan and switches from English to Filipino during Prayerbook’s Rosary demo. The winner can change between runs. It uses Playwright’s FFmpeg to encode the clips. Set `FFMPEG_PATH` to use another installation. Review the WebP and WebM files in `public/previews/` before committing them. Builds and visitors use those local files and never run the capture script.
 
 To automate another project, add a capture function and register its YAML filename stem in the script. Projects with manually supplied screenshots need no script changes.
 
@@ -133,7 +133,7 @@ Spacing follows a 4px scale. Use `--space-1` for related details, `--space-2` fo
 
 The shell uses `--gutter` on both pages. The bento rim and card padding add up to `--panel-inset`, which also positions the text inside the links between pages. Subtract the image bezel from card caption padding so the titles line up with the orange introduction. Paired cards keep equal image heights when a description wraps.
 
-With four projects, the first two get the largest cards. The two smaller projects share a row down to 360px. On narrower phones, each project gets its own row.
+With four or five projects, the first two get the largest desktop cards. From 360px to 900px, the third and fourth projects share a row and the fifth gets its own row. On narrower phones, each project gets its own row.
 
 Both pages use Inter at weights 400, 500 and 600. The default sizes are 14px for labels and details, 16px for body text and 18px for section and project titles. The résumé headline scales from 32px to 40px. The Projects headline fits its card up to 32px. Use tabular figures for dates. Doto is reserved for the Manila clock. Projects embeds Inter subsets, so include new text in the matching weight group in [index.astro](src/pages/index.astro).
 

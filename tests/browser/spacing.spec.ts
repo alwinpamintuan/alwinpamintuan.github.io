@@ -36,7 +36,7 @@ test('the introduction, left-hand project titles and résumé link share a text 
 
 test('uneven descriptions keep paired project previews and titles aligned', async ({ page }) => {
   await page.goto('/');
-  test.skip(!(await page.locator('.four-projects').count()), 'Requires the paired project row');
+  test.skip(!(await page.locator('.paired-tools').count()), 'Requires the paired project row');
   await page.evaluate(() => document.fonts.ready);
   for (const [width, scale] of [
     [575, 100],
@@ -49,13 +49,14 @@ test('uneven descriptions keep paired project previews and titles aligned', asyn
   ] as const) {
     await page.setViewportSize({ width, height: 844 });
     await page.addStyleTag({ content: `:root { font-size: ${scale}%; }` });
-    const [wide, left, right] = await page.locator('.slot:nth-of-type(n+2)').evaluateAll((slots) =>
+    const [wide, left, right, last] = await page.locator('.slot:nth-of-type(n+2)').evaluateAll((slots) =>
       slots.map((slot) => ({
         bottom: slot.querySelector('.well')!.getBoundingClientRect().bottom,
         title: slot.querySelector('h2')!.getBoundingClientRect().top,
       })),
     );
-    expect(left, `${width}px at ${scale}%`).toEqual(right);
+    if (last && width > 900) expect(right, `${width}px at ${scale}%`).toEqual(last);
+    else expect(left, `${width}px at ${scale}%`).toEqual(right);
     if (width > 900) expect(wide).toEqual(left);
     expect(
       await page.locator('.location').evaluate((el) => el.scrollWidth - el.clientWidth),

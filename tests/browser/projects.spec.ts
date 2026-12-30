@@ -159,15 +159,24 @@ for (const colorScheme of ['light', 'dark'] as const)
     }
   });
 
-test('four projects give the first two previews more space across breakpoints', async ({ page }) => {
-  test.skip(cards.length !== 4, 'Requires the four-project layout');
+test('the first two previews keep priority across breakpoints', async ({ page }) => {
+  test.skip(![4, 5].includes(cards.length), 'Requires the paired tools layout');
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [320, 359, 360, 375, 680, 681, 900, 901, 1200, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    const [first, second, third, fourth] = await page
+  for (const width of [320, 359, 360, 375, 680, 681, 900, 901, 1200, 1280, 1440]) {
+    await page.setViewportSize({ width, height: width === 1280 ? 720 : 900 });
+    const [first, second, third, fourth, fifth] = await page
       .locator('.well')
       .evaluateAll((wells) => wells.map((well) => well.getBoundingClientRect().toJSON()));
+    if (fifth) {
+      // Wider crops cut off the handset and the adjacent QR code on short laptops.
+      expect(fifth.width / fifth.height).toBeLessThanOrEqual(2.5);
+      if (width <= 900) {
+        expect(fifth.top).toBeGreaterThan(fourth.bottom);
+        expect(fifth.width).toBeCloseTo(second.width, 0);
+        expect(fifth.height).toBeLessThanOrEqual(second.height);
+      }
+    }
     if (width <= 680) {
       expect(Math.min(first.height, second.height)).toBeGreaterThan(Math.max(third.height, fourth.height));
       if (width < 360) {
@@ -179,15 +188,20 @@ test('four projects give the first two previews more space across breakpoints', 
       }
       continue;
     }
-    expect(third.top).toBe(fourth.top);
-    expect(third.width).toBeCloseTo(fourth.width, 0);
+    const [left, right] = fifth && width > 900 ? [fourth, fifth] : [third, fourth];
+    expect(left.top).toBe(right.top);
+    expect(left.width).toBeCloseTo(right.width, 0);
     expect(first.bottom).toBeLessThan(second.top);
     expect(second.width).toBeGreaterThan(third.width);
     if (width > 900) {
       expect(first.width).toBeGreaterThan(second.width);
       expect(second.top).toBe(third.top);
       expect(second.bottom).toBeCloseTo(third.bottom, 0);
-      expect(third.bottom).toBeCloseTo(fourth.bottom, 0);
+      expect(left.bottom).toBeCloseTo(right.bottom, 0);
+      if (fifth) {
+        expect(fourth.top).toBeGreaterThan(third.bottom);
+        expect(second.width).toBeGreaterThan(fifth.width);
+      }
     } else {
       expect(second.bottom).toBeLessThan(third.top);
     }

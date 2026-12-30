@@ -1,0 +1,11 @@
+title: Prayerbook
+description: Pray the Rosary in English or Filipino.
+url: https://alwinpamintuan.github.io/prayerbook/
+action: Explore
+order: 5
+preview:
+  image: /previews/prayerbook.webp
+  alt: Prayerbook’s guided Rosary on an Android phone beside a chapel at dawn.
+  card: /previews/prayerbook-card.webp
+  hover: /previews/prayerbook-hover.webp
+  video: /previews/prayerbook.webm

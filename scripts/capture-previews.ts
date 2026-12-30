@@ -10,9 +10,24 @@ import { parse } from 'yaml';
 const cache = chromium.executablePath().split(/[\\/]chromium-\d+[\\/]/)[0]!;
 const [binary] = globSync('ffmpeg-*/ffmpeg*', { cwd: cache });
 const ffmpeg = process.env.FFMPEG_PATH ?? (binary ? join(cache, binary) : 'ffmpeg');
+// Playwright distributes either the VP8 or VP9 encoder depending on its version.
+const encoders = execFileSync(ffmpeg, ['-hide_banner', '-encoders'], { encoding: 'utf8' });
+const vp8 = /^\s*V\S*\s+libvpx\s/m.test(encoders);
+if (!vp8 && !encoders.includes('libvpx-vp9')) throw new Error('Set FFMPEG_PATH to a build with libvpx');
 
 async function freeze(page: Page) {
   await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 500));
+}
+
+// The JS clock controls timers. CSS animations run on a separate timeline.
+async function advanceAnimations(page: Page, selector = 'html') {
+  await page.locator(selector).evaluate((element) => {
+    for (const animation of element.getAnimations({ subtree: true })) {
+      const time = animation.playState === 'paused' ? Number(animation.currentTime) : 0;
+      animation.pause();
+      animation.currentTime = time + 32;
+    }
+  });
 }
 
 async function record(
@@ -49,9 +64,9 @@ function encode(frames: Buffer[], path: string) {
       '-pix_fmt',
       'yuv420p',
       '-c:v',
-      'libvpx',
+      vp8 ? 'libvpx' : 'libvpx-vp9',
       '-crf',
-      '14',
+      vp8 ? '14' : '28',
       '-b:v',
       '1000k',
       '-cpu-used',
@@ -101,16 +116,7 @@ async function raffle(page: Page) {
   if (!clip) throw new Error('Missing raffle stage');
   const card = await page.screenshot({ clip });
   await draw.dispatchEvent('click');
-  // The JS clock controls the result timer. CSS runs on a separate timeline.
-  const frames = await record(page, clip, 118, async () => {
-    await page.evaluate(() => {
-      for (const animation of document.getAnimations()) {
-        const time = animation.playState === 'paused' ? Number(animation.currentTime) : 0;
-        animation.pause();
-        animation.currentTime = time + 32;
-      }
-    });
-  });
+  const frames = await record(page, clip, 118, () => advanceAnimations(page));
   await page.getByText('Winner announced', { exact: true }).waitFor();
   return { image, card, hover: await page.screenshot({ clip }), frames };
 }
@@ -166,7 +172,38 @@ async function qrSnip(page: Page) {
   return { image, card, hover: await page.screenshot({ clip, animations: 'disabled' }), frames };
 }
 
-const captures = { io: workstation, raffler: raffle, perable, 'qr-snip': qrSnip };
+async function prayerbook(page: Page) {
+  await page.locator('#top .phone .sim').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await freeze(page);
+  const image = await page.screenshot({ animations: 'disabled' });
+  // Keep the headline, handset and chapel inside the gallery crop.
+  await page.addStyleTag({
+    content: `
+      #top header, .lead p, .lead .actions, .device .replay { visibility: hidden }
+      #top .cover { max-width: 940px }
+      #top .lead { padding-top: 158px }
+      #top .device { transform-origin: top center; transform: translateY(92px) scale(.82) }
+      #demo { height: 800px; display: grid; align-items: center }
+    `,
+  });
+  const card = await page.screenshot({ animations: 'disabled' });
+  const demo = page.locator('#demo');
+  await demo.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+  await page.clock.runFor(100);
+  await page.screenshot({ animations: 'disabled' });
+  const clip = { x: 0, y: 0, ...page.viewportSize()! };
+  // Switch languages mid-decade, then finish the same strand.
+  const frames = await record(page, clip, 115, async (frame) => {
+    if ([10, 22, 61, 73, 85].includes(frame)) await demo.locator('[data-go=move]').dispatchEvent('click');
+    if (frame === 36) await demo.locator('[data-go=switch]').dispatchEvent('click');
+    await advanceAnimations(page, '#demo');
+  });
+  await demo.getByText('Butil 10 sa 10', { exact: true }).waitFor();
+  return { image, card, hover: await page.screenshot(), frames };
+}
+
+const captures = { io: workstation, raffler: raffle, perable, 'qr-snip': qrSnip, prayerbook };
 const selected = process.argv[2];
 if (selected && !Object.hasOwn(captures, selected)) throw new Error('Unknown project: ' + selected);
 const browser = await chromium.launch();
